@@ -11,11 +11,11 @@ export default function RootLayout() {
       />
 
       <Stack.Screen
-        name="kupac"
-        options={{
-          title: "e-pijaca",
-        }}
-      />
+  name="kupac"
+  options={{
+    headerShown: false,
+  }}
+/>
     </Stack>
   );
 }
