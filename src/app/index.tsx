@@ -1,7 +1,14 @@
+<<<<<<< HEAD
 import { StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
+=======
+import { useRouter } from "expo-router"; // Importujemo ruter
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+>>>>>>> origin/main
 
 export default function HomeScreen() {
+  const router = useRouter(); // inicijalizacija rutera
+
   return (
     <View style={styles.container}>
       <Text style={styles.logo}>LOGO</Text>
@@ -16,9 +23,19 @@ export default function HomeScreen() {
         Dobrodošli na e-pijacu!
       </Text>
 
+<<<<<<< HEAD
       <Link href="/kupac" style={styles.button}>
         Otvori Kupac Home
       </Link>
+=======
+      {/* Dodato dugme za navigaciju */}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => router.push("/uvod")} // Navigacija na uvod stranicu
+      >
+        <Text style={styles.buttonText}>Nastavi</Text>
+      </TouchableOpacity>
+>>>>>>> origin/main
     </View>
   );
 }
@@ -51,20 +68,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 30,
   },
+button: {
+  marginTop: 40,
+  backgroundColor: "#3D5A2A",
+  paddingVertical: 14,
+  paddingHorizontal: 32,
+  borderRadius: 14,
+  elevation: 3,
+  shadowColor: "#000",
+  shadowOffset: { width: 0, height: 2 },
+  shadowOpacity: 0.1,
+  shadowRadius: 4,
+},
 
-  button: {
-  marginTop: 30,
-  backgroundColor: "#2e7d32",
-  paddingVertical: 15,
-  paddingHorizontal: 30,
-  borderRadius: 10,
-  color: "#ffffff",
-  fontSize: 16,
-  fontWeight: "bold",
-  },
-
-  buttonText: {
-    color: "#ffffff",
+buttonText: {
+  color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "bold",
   },
