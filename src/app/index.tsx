@@ -1,6 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router"; // Importujemo ruter
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export default function HomeScreen() {
+  const router = useRouter(); // inicijalizacija rutera
+
   return (
     <View style={styles.container}>
       <Text style={styles.logo}>LOGO</Text>
@@ -14,6 +17,14 @@ export default function HomeScreen() {
       <Text style={styles.message}>
         Dobrodošli na e-pijacu!
       </Text>
+
+      {/* Dodato dugme za navigaciju */}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => router.push("/uvod")} // Navigacija na uvod stranicu
+      >
+        <Text style={styles.buttonText}>Nastavi</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -45,5 +56,24 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 16,
     marginTop: 30,
+  },
+  
+  // stilovi za dugme
+  button: {
+    marginTop: 40,
+    backgroundColor: "#3D5A2A",
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 14,
+    elevation: 3, // Blaga senka za Android
+    shadowColor: "#000", // Senka za iOS
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
