@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
 import {
+  Image,
+  ImageBackground,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -10,25 +12,39 @@ export default function HomeScreen() {
   const router = useRouter();
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.logo}>LOGO</Text>
+    <ImageBackground
+      source={require("../../assets/images/slike/pozadina.jpg")}
+      style={styles.container}
+      resizeMode="cover"
+    >
+      <View style={styles.content}>
+        {/* Logo */}
+        <Image
+          source={require("../../assets/images/slike/LogoTezga.png")}
+          style={styles.logo}
+        />
 
-      <Text style={styles.title}>e-pijaca</Text>
+        {/* Naziv */}
+        <Text style={styles.title}>e-pijaca</Text>
 
-      <Text style={styles.subtitle}>
-        Sveže. Lokalno. Direktno.
-      </Text>
+        {/* Slogan */}
+        <Text style={styles.subtitle}>
+          Sveže. Lokalno. Direktno.
+        </Text>
 
-      <Text style={styles.message}>
-        Dobrodošli na e-pijacu!
-      </Text>
+        {/* Dobrodošlica */}
+        <Text style={styles.message}>
+          Dobrodošli na e-pijacu!
+        </Text>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => router.push("/uvod")}
-      >
-        <Text style={styles.buttonText}>Nastavi</Text>
-      </TouchableOpacity>
+        {/* Nastavi */}
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => router.push("/uvod")}
+        >
+          <Text style={styles.buttonText}>Nastavi</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Privremeno DEV dugme */}
       <TouchableOpacity
@@ -37,52 +53,67 @@ export default function HomeScreen() {
       >
         <Text style={styles.devButtonText}>Kupac</Text>
       </TouchableOpacity>
-    </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+
+  content: {
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#ffffff",
+    paddingHorizontal: 20,
   },
 
   logo: {
-    fontSize: 40,
-    fontWeight: "bold",
-    marginBottom: 15,
+    width: 350,
+    height: 350,
+    resizeMode: "contain",
+    alignSelf: "center",
+    marginBottom: -30,
+    transform: [{ translateX: 5 }],
   },
 
   title: {
     fontSize: 36,
     fontWeight: "bold",
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 
   subtitle: {
     fontSize: 18,
     marginTop: 10,
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 
   message: {
     fontSize: 16,
     marginTop: 30,
+    color: "#FFFFFF",
+    textAlign: "center",
   },
 
   button: {
     marginTop: 40,
-    backgroundColor: "#3D5A2A",
+    backgroundColor: "#6FAF4F",
     paddingVertical: 14,
-    paddingHorizontal: 32,
+    paddingHorizontal: 40,
     borderRadius: 14,
+
     elevation: 3,
+
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
     },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 4,
   },
 
@@ -92,7 +123,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 
-  // Privremeni prečac do Kupac Home ekrana
   devButton: {
     position: "absolute",
     right: 15,

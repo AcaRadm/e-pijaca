@@ -11,11 +11,18 @@ export default function RootLayout() {
       />
 
       <Stack.Screen
-  name="kupac"
-  options={{
-    headerShown: false,
-  }}
-/>
+        name="uvod"
+        options={{
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
+        name="kupac"
+        options={{
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }
