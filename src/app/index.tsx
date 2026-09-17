@@ -1,13 +1,13 @@
-<<<<<<< HEAD
-import { StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
-=======
-import { useRouter } from "expo-router"; // Importujemo ruter
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
->>>>>>> origin/main
+import { useRouter } from "expo-router";
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 export default function HomeScreen() {
-  const router = useRouter(); // inicijalizacija rutera
+  const router = useRouter();
 
   return (
     <View style={styles.container}>
@@ -23,19 +23,20 @@ export default function HomeScreen() {
         Dobrodošli na e-pijacu!
       </Text>
 
-<<<<<<< HEAD
-      <Link href="/kupac" style={styles.button}>
-        Otvori Kupac Home
-      </Link>
-=======
-      {/* Dodato dugme za navigaciju */}
       <TouchableOpacity
         style={styles.button}
-        onPress={() => router.push("/uvod")} // Navigacija na uvod stranicu
+        onPress={() => router.push("/uvod")}
       >
         <Text style={styles.buttonText}>Nastavi</Text>
       </TouchableOpacity>
->>>>>>> origin/main
+
+      {/* Privremeno DEV dugme */}
+      <TouchableOpacity
+        style={styles.devButton}
+        onPress={() => router.push("/kupac")}
+      >
+        <Text style={styles.devButtonText}>Kupac</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -68,22 +69,43 @@ const styles = StyleSheet.create({
     fontSize: 16,
     marginTop: 30,
   },
-button: {
-  marginTop: 40,
-  backgroundColor: "#3D5A2A",
-  paddingVertical: 14,
-  paddingHorizontal: 32,
-  borderRadius: 14,
-  elevation: 3,
-  shadowColor: "#000",
-  shadowOffset: { width: 0, height: 2 },
-  shadowOpacity: 0.1,
-  shadowRadius: 4,
-},
 
-buttonText: {
-  color: "#FFFFFF",
+  button: {
+    marginTop: 40,
+    backgroundColor: "#3D5A2A",
+    paddingVertical: 14,
+    paddingHorizontal: 32,
+    borderRadius: 14,
+    elevation: 3,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+
+  buttonText: {
+    color: "#FFFFFF",
     fontSize: 16,
+    fontWeight: "bold",
+  },
+
+  // Privremeni prečac do Kupac Home ekrana
+  devButton: {
+    position: "absolute",
+    right: 15,
+    bottom: 15,
+    backgroundColor: "#eeeeee",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+
+  devButtonText: {
+    fontSize: 12,
+    color: "#555555",
     fontWeight: "bold",
   },
 });
