@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
 
 export default function HomeScreen() {
   return (
@@ -14,6 +15,10 @@ export default function HomeScreen() {
       <Text style={styles.message}>
         Dobrodošli na e-pijacu!
       </Text>
+
+      <Link href="/kupac" style={styles.button}>
+        Otvori Kupac Home
+      </Link>
     </View>
   );
 }
@@ -45,5 +50,22 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 16,
     marginTop: 30,
+  },
+
+  button: {
+  marginTop: 30,
+  backgroundColor: "#2e7d32",
+  paddingVertical: 15,
+  paddingHorizontal: 30,
+  borderRadius: 10,
+  color: "#ffffff",
+  fontSize: 16,
+  fontWeight: "bold",
+  },
+
+  buttonText: {
+    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "bold",
   },
 });
