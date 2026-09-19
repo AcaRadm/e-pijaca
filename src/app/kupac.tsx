@@ -6,8 +6,10 @@ import {
   View,
   Pressable,
 } from "react-native";
+import { useRouter } from "expo-router";
 
 export default function KupacScreen() {
+  const router = useRouter();
   return (
     <View style={styles.screen}>
       <ScrollView
@@ -19,12 +21,6 @@ export default function KupacScreen() {
 
           <Text style={styles.greeting}>Dobrodošao!</Text>
           <Text style={styles.title}>Šta tražiš danas?</Text>
-
-          <TextInput
-            style={styles.search}
-            placeholder="Pretraži proizvode..."
-            placeholderTextColor="#999"
-          />
 
           <Text style={styles.sectionTitle}>Kategorije</Text>
 
@@ -73,21 +69,35 @@ export default function KupacScreen() {
 
       <View style={styles.bottomNav}>
         <Pressable style={styles.navItem}>
-          <Text style={styles.navIcon}>🏠</Text>
-          <Text style={styles.activeNavText}>Početna</Text>
+          <Text style={styles.navIcon}>
+            🏠
+          </Text>
+
+          <Text style={styles.activeNavText}>
+            Početna
+          </Text>
         </Pressable>
 
-        <Pressable style={styles.navItem}>
+        <Pressable
+          style={styles.navItem}
+          onPress={() => router.push("/pretraga")}
+        >
           <Text style={styles.navIcon}>🔍</Text>
           <Text style={styles.navText}>Pretraga</Text>
         </Pressable>
 
-        <Pressable style={styles.navItem}>
+        <Pressable
+          style={styles.navItem}
+          onPress={() => router.push("/korpa")}
+        >
           <Text style={styles.navIcon}>🛒</Text>
           <Text style={styles.navText}>Korpa</Text>
         </Pressable>
 
-        <Pressable style={styles.navItem}>
+        <Pressable
+          style={styles.navItem}
+          onPress={() => router.push("/profil")}
+        >
           <Text style={styles.navIcon}>👤</Text>
           <Text style={styles.navText}>Profil</Text>
         </Pressable>
