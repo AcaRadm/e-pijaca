@@ -55,7 +55,7 @@ export default function SmsKodScreen() {
   };
 
   const handleConfirm = () => {
-    // router.push("/uloga"); // Sledeći korak: 5. Ko si?
+    router.push("/uloga"); // <-- Prebacuje na ekran 'Ko si ti na e-pijaci?'
   };
 
   return (
