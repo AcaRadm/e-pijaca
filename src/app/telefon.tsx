@@ -1,3 +1,7 @@
+//dodaj funkcionalnost da se duzina broja menja na osnovu izabrane drzave, npr. za Srbiju 9 cifara, za Nemačku 10 cifara, itd.
+//dodaj funkcionalnost da moze da se klikne na politiku privatnosti i uslove korišćenja i da se otvori u browseru
+//dodaj funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
+
 import {
     PlayfairDisplay_700Bold,
     useFonts,

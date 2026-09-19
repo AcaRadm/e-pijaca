@@ -1,3 +1,8 @@
+//dodaj funkcionalnost da se broj adekvatno prikazuje iznad 4 cifrenog koda, npr. +381 60 123 4567
+//dodaj funkcionalnost atomatskog citanja sms-a
+//dodaj funkcionalnost posalji ponovo
+//dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
+
 import {
     PlayfairDisplay_700Bold,
     useFonts,
