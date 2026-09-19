@@ -81,12 +81,12 @@ export default function UvodScreen() {
     if (currentIndex < DEFAULT_SLIDES.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      router.replace("/");
+      router.replace("/telefon"); // vodi na ekran telefona kada se završi uvod
     }
   };
 
   const handleSkip = () => {
-    router.replace("/");
+    router.replace("/telefon"); // vodi na ekran telefona kada se preskoči uvod
   };
 
   return (

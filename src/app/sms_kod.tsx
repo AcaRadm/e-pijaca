@@ -1,0 +1,261 @@
+import {
+    PlayfairDisplay_700Bold,
+    useFonts,
+} from "@expo-google-fonts/playfair-display";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRef, useState } from "react";
+import {
+    KeyboardAvoidingView,
+    Platform,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+export default function SmsKodScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ phone?: string }>();
+  const displayPhone = params.phone || "+381 60 123 4567";
+
+  const [code, setCode] = useState(["", "", "", ""]);
+  const inputs = useRef<Array<TextInput | null>>([]);
+
+  const [fontsLoaded] = useFonts({
+    PlayfairDisplay_700Bold,
+  });
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
+  const handleCodeChange = (text: string, index: number) => {
+    const newCode = [...code];
+    newCode[index] = text;
+    setCode(newCode);
+
+    // Ako je upisana cifra, automatski fokusiraj sledeće polje
+    if (text && index < 3) {
+      inputs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleKeyPress = (e: any, index: number) => {
+    // Ako se briše prazno polje, vrati fokus na prethodno
+    if (e.nativeEvent.key === "Backspace" && !code[index] && index > 0) {
+      inputs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleConfirm = () => {
+    // router.push("/uloga"); // Sledeći korak: 5. Ko si?
+  };
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <View style={styles.content}>
+          <Text style={styles.icon}>🔢</Text>
+
+          <Text style={styles.title}>Unesi kod</Text>
+          <Text style={styles.subtitle}>
+            Poslali smo ti 4-cifreni kod na{"\n"}
+            <Text style={styles.phoneText}>{displayPhone}</Text>
+          </Text>
+
+          {/* 4 kućice za unos koda */}
+          <View style={styles.codeContainer}>
+            {code.map((digit, index) => (
+              <TextInput
+                key={index}
+                ref={(ref) => {
+                  inputs.current[index] = ref;
+                }}
+                style={[
+                  styles.codeBox,
+                  digit ? styles.codeBoxFilled : null,
+                ]}
+                keyboardType="number-pad"
+                maxLength={1}
+                value={digit}
+                onChangeText={(text) => handleCodeChange(text, index)}
+                onKeyPress={(e) => handleKeyPress(e, index)}
+                textAlign="center"
+              />
+            ))}
+          </View>
+
+          {/* Kartica: Automatsko čitanje SMS-a */}
+          <View style={styles.infoBox}>
+            <Text style={styles.infoIcon}>✨</Text>
+            <Text style={styles.infoText}>
+              <Text style={styles.boldText}>Automatsko čitanje SMS-a</Text> — aplikacija sama unosi kod bez kucanja
+            </Text>
+          </View>
+
+          {/* Ponovno slanje poruke */}
+          <View style={styles.resendBox}>
+            <Text style={styles.resendLabel}>Nisi dobio/la poruku?</Text>
+            <View style={styles.resendRow}>
+              <TouchableOpacity>
+                <Text style={styles.resendLink}>Pošalji ponovo</Text>
+              </TouchableOpacity>
+              <Text style={styles.timerText}> (čekaj 30s)</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Dugmad na dnu */}
+        <View style={styles.bottomSection}>
+          <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
+            <Text style={styles.confirmButtonText}>Potvrdi ✓</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.backButtonText}>← Izmeni broj</Text>
+          </TouchableOpacity>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+  },
+  keyboardView: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: 36,
+  },
+  icon: {
+    fontSize: 44,
+    marginBottom: 16,
+  },
+  title: {
+    fontFamily: "PlayfairDisplay_700Bold",
+    fontSize: 28,
+    color: "#2C1A0E",
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6B4226",
+    opacity: 0.7,
+    lineHeight: 20,
+    marginBottom: 28,
+  },
+  phoneText: {
+    fontWeight: "700",
+    color: "#2C1A0E",
+    opacity: 1,
+  },
+  codeContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 24,
+  },
+  codeBox: {
+    width: 60,
+    height: 68,
+    borderWidth: 2,
+    borderColor: "#EDE6D3",
+    borderRadius: 14,
+    backgroundColor: "#F4F6F7",
+    fontSize: 24,
+    fontWeight: "800",
+    color: "#2C1A0E",
+  },
+  codeBoxFilled: {
+    borderColor: "#3D5A2A",
+    backgroundColor: "rgba(61, 90, 42, 0.05)",
+  },
+  infoBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(61, 90, 42, 0.06)",
+    borderRadius: 12,
+    padding: 14,
+    gap: 10,
+    marginBottom: 28,
+  },
+  infoIcon: {
+    fontSize: 18,
+  },
+  infoText: {
+    fontSize: 12,
+    color: "#6B4226",
+    flex: 1,
+    lineHeight: 18,
+  },
+  boldText: {
+    fontWeight: "700",
+  },
+  resendBox: {
+    alignItems: "center",
+    marginTop: "auto",
+    marginBottom: 16,
+  },
+  resendLabel: {
+    fontSize: 13,
+    color: "#6B4226",
+    opacity: 0.7,
+  },
+  resendRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+  },
+  resendLink: {
+    fontSize: 13,
+    color: "#3D5A2A",
+    fontWeight: "800",
+    textDecorationLine: "underline",
+  },
+  timerText: {
+    fontSize: 13,
+    color: "#999",
+  },
+  bottomSection: {
+    paddingHorizontal: 24,
+    paddingBottom: 28,
+    gap: 10,
+  },
+  confirmButton: {
+    backgroundColor: "#3D5A2A",
+    paddingVertical: 16,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+  confirmButtonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  backButton: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1.5,
+    borderColor: "#EDE6D3",
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+  backButtonText: {
+    color: "#6B4226",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+});
