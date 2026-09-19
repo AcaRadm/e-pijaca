@@ -64,7 +64,7 @@ export default function UlogaScreen() {
   }
 
   const handleContinue = () => {
-    // router.push("/dozvole"); // Sledeći i poslednji korak u nizu: 6. Dozvole
+    router.push("/dozvole"); // <-- Prebacuje na ekran dozvola
   };
 
   return (
