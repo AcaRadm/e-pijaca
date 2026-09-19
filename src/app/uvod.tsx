@@ -1,12 +1,18 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+// 1. Import fonta i hook-a
+import {
+  PlayfairDisplay_700Bold,
+  useFonts,
+} from "@expo-google-fonts/playfair-display";
 
 export interface IntroSlide {
   id: number;
@@ -59,6 +65,16 @@ export default function UvodScreen() {
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
 
+  // 2. Učitavanje fonta
+  const [fontsLoaded] = useFonts({
+    PlayfairDisplay_700Bold,
+  });
+
+  // Dok se font ne preuzme/uprti, sprečavamo renderovanje
+  if (!fontsLoaded) {
+    return null;
+  }
+
   const currentSlide = DEFAULT_SLIDES[currentIndex];
 
   const handleNext = () => {
@@ -74,7 +90,7 @@ export default function UvodScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["bottom", "left", "right"]}>
       <View
         style={[
           styles.heroSection,
@@ -82,6 +98,7 @@ export default function UvodScreen() {
         ]}
       >
         <Text style={styles.heroIcon}>{currentSlide.icon}</Text>
+        <View style={styles.heroCurve} />
       </View>
 
       <View style={styles.contentSection}>
@@ -140,16 +157,26 @@ const styles = StyleSheet.create({
     height: 240,
     justifyContent: "center",
     alignItems: "center",
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
+    position: "relative",
+  },
+  heroCurve: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 36,
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
   },
   heroIcon: {
     fontSize: 72,
+    marginBottom: 16,
   },
   contentSection: {
     flex: 1,
     paddingHorizontal: 24,
-    paddingTop: 28,
+    paddingTop: 16,
     alignItems: "flex-start",
   },
   badge: {
@@ -168,13 +195,14 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   title: {
+    fontFamily: "PlayfairDisplay_700Bold", // <-- Tačan naziv učitanog fonta
     fontSize: 28,
-    fontWeight: "800",
     color: "#2C1A0E",
     lineHeight: 36,
     marginBottom: 12,
   },
   titleHighlight: {
+    fontFamily: "PlayfairDisplay_700Bold", // Obezbeđuje da ugnježdeni tekst zadrži isti font
     color: "#3D5A2A",
   },
   description: {

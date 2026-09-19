@@ -79,8 +79,9 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    fontFamily: "PlayfairDisplay_700Bold",
     fontSize: 36,
-    fontWeight: "bold",
+    fontWeight: "700",
     color: "#FFFFFF",
     textAlign: "center",
   },
