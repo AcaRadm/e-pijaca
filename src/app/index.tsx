@@ -46,13 +46,21 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Privremeno DEV dugme */}
+      {/* Privremena DEV dugmenceta */}
       <TouchableOpacity
         style={styles.devButton}
         onPress={() => router.push("/kupac")}
       >
         <Text style={styles.devButtonText}>Kupac</Text>
       </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.sellerDevButton}
+        onPress={() => router.push("/prodavac")}
+      >
+        <Text style={styles.devButtonText}>Prodavac</Text>
+      </TouchableOpacity>
+
     </ImageBackground>
   );
 }
@@ -127,6 +135,16 @@ const styles = StyleSheet.create({
   devButton: {
     position: "absolute",
     right: 15,
+    bottom: 15,
+    backgroundColor: "#eeeeee",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+  },
+
+  sellerDevButton: {
+    position: "absolute",
+    right: 90,
     bottom: 15,
     backgroundColor: "#eeeeee",
     paddingVertical: 8,
