@@ -1,12 +1,12 @@
-import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useRouter } from "expo-router"; // hook za navigaciju između ekrana
+import { useState } from "react"; // prati koji je slajd trenutno aktivan
 import {
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context"; // obezbeđuje da sadržaj ne bude preklopljen sa status barom ili notch-om na uređaju
 
 // 1. Import fonta i hook-a
 import {
@@ -14,6 +14,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/playfair-display";
 
+// opisuje strukturu jednog slajda u uvodnom vodiču
 export interface IntroSlide {
   id: number;
   icon: string;
@@ -25,6 +26,7 @@ export interface IntroSlide {
   heroBg?: string;
 }
 
+// niz od 3 objekta koji predstavljaju slajdove u uvodnom vodiču
 const DEFAULT_SLIDES: IntroSlide[] = [
   {
     id: 1,
@@ -61,9 +63,10 @@ const DEFAULT_SLIDES: IntroSlide[] = [
   },
 ];
 
+// Glavna funkcija ekrana uvoda
 export default function UvodScreen() {
-  const router = useRouter();
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const router = useRouter(); 
+  const [currentIndex, setCurrentIndex] = useState(0); // prati koji je slajd trenutno aktivan
 
   // 2. Učitavanje fonta
   const [fontsLoaded] = useFonts({
