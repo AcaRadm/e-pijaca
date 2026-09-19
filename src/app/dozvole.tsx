@@ -83,8 +83,8 @@ export default function DozvoleScreen() {
   };
 
   const handleFinish = () => {
-    // Završetak onboarding toka — preusmeravanje na glavnu stranicu aplikacije
-    router.replace("/");
+    // Završetkom koraka dozvola prelazimo na ekran za login / registraciju
+    router.push("/login");
   };
 
   return (
@@ -138,7 +138,7 @@ export default function DozvoleScreen() {
       {/* Donja akciona dugmad */}
       <View style={styles.bottomSection}>
         <TouchableOpacity style={styles.submitButton} onPress={handleFinish}>
-          <Text style={styles.submitButtonText}>Gotovo — ulazim! 🎉</Text>
+          <Text style={styles.submitButtonText}>Nastavi →</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.skipButton} onPress={handleFinish}>

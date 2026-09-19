@@ -1,24 +1,25 @@
 //dodaj funkcionalnost da se duzina broja menja na osnovu izabrane drzave, npr. za Srbiju 9 cifara, za Nemačku 10 cifara, itd.
 //dodaj funkcionalnost da moze da se klikne na politiku privatnosti i uslove korišćenja i da se otvori u browseru
 //dodaj funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
+// dodaj da li postoji vec broj telefona i ako da ne salje se sms
 
 import {
-    PlayfairDisplay_700Bold,
-    useFonts,
+  PlayfairDisplay_700Bold,
+  useFonts,
 } from "@expo-google-fonts/playfair-display";
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import {
-    FlatList,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    TouchableWithoutFeedback,
-    View,
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  TouchableWithoutFeedback,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
