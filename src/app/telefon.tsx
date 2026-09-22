@@ -1,4 +1,3 @@
-//dodaj funkcionalnost da se duzina broja menja na osnovu izabrane drzave, npr. za Srbiju 9 cifara, za Nemačku 10 cifara, itd.
 //dodaj funkcionalnost da moze da se klikne na politiku privatnosti i uslove korišćenja i da se otvori u browseru
 //dodaj funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
 // dodaj da li postoji vec broj telefona i ako da ne salje se sms
@@ -12,6 +11,7 @@ import { useMemo, useState } from "react";
 import {
   FlatList,
   KeyboardAvoidingView,
+  Linking, // Import Linking for opening URLs
   Modal,
   Platform,
   StyleSheet,
@@ -67,6 +67,15 @@ export default function TelefonScreen() {
       pathname: "/sms_kod",
       params: { phone: fullNumber },
     });
+  };
+
+  const openUrl = async (url: string) => {
+    const supported = await Linking.canOpenURL(url);
+    if (supported) {
+      await Linking.openURL(url);
+    } else {
+      console.warn(`Ne može se otvoriti URL: ${url}`);
+    }
   };
 
   return (
@@ -127,17 +136,20 @@ export default function TelefonScreen() {
           <View style={styles.termsBox}>
             <Text style={styles.termsText}>Nastavkom prihvataš</Text>
             <View style={styles.termsLinks}>
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => openUrl("https://www.youtube.com/@brawlhallasrbija1550")}
+              >
                 <Text style={styles.linkText}>Uslove korišćenja</Text>
               </TouchableOpacity>
               <Text style={styles.termsText}> i </Text>
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => openUrl("https://www.youtube.com/shorts/YVf7sqLd7qs")}
+              >
                 <Text style={styles.linkText}>Politiku privatnosti</Text>
               </TouchableOpacity>
             </View>
           </View>
-        </View>
-
+        </View>         
         {/* Dugme na dnu — onemogućeno dok se ne unese tačan broj cifara */}
         <View style={styles.bottomSection}>
           <TouchableOpacity
