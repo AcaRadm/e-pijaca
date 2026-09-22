@@ -1,4 +1,4 @@
-//dodaj funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
+//dodata funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
 // dodaj da li postoji vec broj telefona i ako da ne salje se sms
 
 import {
