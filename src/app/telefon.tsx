@@ -1,4 +1,3 @@
-//dodaj funkcionalnost da moze da se klikne na politiku privatnosti i uslove korišćenja i da se otvori u browseru
 //dodaj funkcionalnost da se klikne na dugme "Pošalji kod" i da se otvori nova stranica sa unosom koda samo kada je broj telefona validan i da je unet broj od 9 cifara za Srbiju, 10 za Nemačku, itd. (može da se koristi regex za validaciju broja)
 // dodaj da li postoji vec broj telefona i ako da ne salje se sms
 
@@ -61,7 +60,17 @@ export default function TelefonScreen() {
     setSearchQuery("");
   };
 
+  // Provera validnosti: tačan broj cifara i samo brojevi
+  const isValidNumber =
+    phoneNumber.length === selectedCountry.maxLength &&
+    /^[0-9]+$/.test(phoneNumber);
+  
   const handleSendCode = () => {
+    if (!isValidNumber) {
+      alert("Unesite validan broj telefona.");
+      return;
+    }
+    
     const fullNumber = `${selectedCountry.code} ${phoneNumber}`;
     router.push({
       pathname: "/sms_kod",
@@ -155,10 +164,11 @@ export default function TelefonScreen() {
           <TouchableOpacity
             style={[
               styles.submitButton,
-              phoneNumber.length !== selectedCountry.maxLength && styles.disabledButton,
+              !isValidNumber && styles.disabledButton,
             ]}
             onPress={handleSendCode}
-            disabled={phoneNumber.length !== selectedCountry.maxLength}
+            disabled={!isValidNumber}
+            activeOpacity={0.8}
           >
             <Text style={styles.submitButtonText}>Pošalji kod 📨</Text>
           </TouchableOpacity>
@@ -359,7 +369,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   disabledButton: {
-    opacity: 0.5,
+    backgroundColor: "#A8BBA2", // Prigušena zelena dok unos nije validan
+    opacity: 0.6,
   },
   submitButtonText: {
     color: "#FFFFFF",
