@@ -36,7 +36,6 @@ export default function TelefonScreen() {
     PlayfairDisplay_700Bold,
   });
 
-  // Optimizovana brza pretraga po imenu ili po pozivnom broju
   const filteredCountries = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     if (!query) return COUNTRIES;
@@ -54,8 +53,12 @@ export default function TelefonScreen() {
 
   const handleSelectCountry = (country: Country) => {
     setSelectedCountry(country);
+    // Skrati već uneti broj ako je duži od limita nove države
+    if (phoneNumber.length > country.maxLength) {
+      setPhoneNumber(phoneNumber.slice(0, country.maxLength));
+    }
     setIsPickerVisible(false);
-    setSearchQuery(""); // Reset pretrage
+    setSearchQuery("");
   };
 
   const handleSendCode = () => {
@@ -80,7 +83,7 @@ export default function TelefonScreen() {
             Poslaćemo ti kratku poruku sa kodom. Lozinka ti ne treba — samo telefon.
           </Text>
 
-          {/* Polje sa pozivnim brojem */}
+          {/* Polje sa dinamičkim limitom i placeholderom */}
           <View style={styles.inputContainer}>
             <TouchableOpacity
               style={styles.prefixBox}
@@ -94,14 +97,23 @@ export default function TelefonScreen() {
 
             <TextInput
               style={styles.input}
-              placeholder="60 123 4567"
+              placeholder={selectedCountry.placeholder}
               placeholderTextColor="#999"
               keyboardType="number-pad"
               value={phoneNumber}
-              onChangeText={setPhoneNumber}
-              maxLength={15}
+              onChangeText={(text) => {
+                // Dozvoljavamo unos samo cifara
+                const cleaned = text.replace(/[^0-9]/g, "");
+                setPhoneNumber(cleaned);
+              }}
+              maxLength={selectedCountry.maxLength}
             />
           </View>
+
+          {/* Prikaz brojača unetih cifara */}
+          <Text style={styles.counterText}>
+            {phoneNumber.length} / {selectedCountry.maxLength} cifara
+          </Text>
 
           {/* Info kartica */}
           <View style={styles.infoBox}>
@@ -126,15 +138,22 @@ export default function TelefonScreen() {
           </View>
         </View>
 
-        {/* Dugme na dnu */}
+        {/* Dugme na dnu — onemogućeno dok se ne unese tačan broj cifara */}
         <View style={styles.bottomSection}>
-          <TouchableOpacity style={styles.submitButton} onPress={handleSendCode}>
+          <TouchableOpacity
+            style={[
+              styles.submitButton,
+              phoneNumber.length !== selectedCountry.maxLength && styles.disabledButton,
+            ]}
+            onPress={handleSendCode}
+            disabled={phoneNumber.length !== selectedCountry.maxLength}
+          >
             <Text style={styles.submitButtonText}>Pošalji kod 📨</Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
 
-      {/* Modal sa pretragom prilagođen velikim listama */}
+      {/* Modal za odabir države */}
       <Modal
         visible={isPickerVisible}
         transparent={true}
@@ -155,7 +174,6 @@ export default function TelefonScreen() {
               <View style={styles.modalContent}>
                 <Text style={styles.modalTitle}>Izaberi državu</Text>
 
-                {/* Polje za pretragu država */}
                 <TextInput
                   style={styles.searchInput}
                   placeholder="Pretraži državu ili kod..."
@@ -182,6 +200,7 @@ export default function TelefonScreen() {
                     >
                       <Text style={styles.countryFlag}>{item.flag}</Text>
                       <Text style={styles.countryName}>{item.name}</Text>
+                      <Text style={styles.digitsHint}>({item.maxLength} cifara)</Text>
                       <Text style={styles.countryCode}>{item.code}</Text>
                     </TouchableOpacity>
                   )}
@@ -237,7 +256,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     overflow: "hidden",
     height: 56,
-    marginBottom: 16,
+    marginBottom: 6,
   },
   prefixBox: {
     flexDirection: "row",
@@ -269,6 +288,12 @@ const styles = StyleSheet.create({
     color: "#2C1A0E",
     paddingHorizontal: 16,
     letterSpacing: 1,
+  },
+  counterText: {
+    fontSize: 12,
+    color: "#999",
+    alignSelf: "flex-end",
+    marginBottom: 16,
   },
   infoBox: {
     flexDirection: "row",
@@ -320,6 +345,9 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",
+  },
+  disabledButton: {
+    opacity: 0.5,
   },
   submitButtonText: {
     color: "#FFFFFF",
@@ -374,6 +402,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#2C1A0E",
     fontWeight: "600",
+  },
+  digitsHint: {
+    fontSize: 12,
+    color: "#999",
+    marginRight: 10,
   },
   countryCode: {
     fontSize: 14,
