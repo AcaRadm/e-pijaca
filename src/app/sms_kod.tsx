@@ -4,26 +4,56 @@
 //dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
 
 import {
-    PlayfairDisplay_700Bold,
-    useFonts,
+  PlayfairDisplay_700Bold,
+  useFonts,
 } from "@expo-google-fonts/playfair-display";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+// Funkcija koja formatira uneti broj u lep raspored sa razmacima
+function formatEnteredPhone(rawPhone?: string): string {
+  if (!rawPhone || !rawPhone.trim()) {
+    return "+381 60 123 4567"; // Podrazumevano samo ako uopšte nije unet broj
+  }
+
+  const parts = rawPhone.trim().split(" ");
+  const dialCode = parts[0]; // npr. +381
+  const digits = parts.slice(1).join("").replace(/[^0-9]/g, ""); // uneti broj
+
+  if (!digits) return dialCode;
+
+  // Grupisanje cifara: npr. 60 123 4567
+  let formattedDigits = digits;
+  if (digits.length <= 2) {
+    formattedDigits = digits;
+  } else if (digits.length <= 5) {
+    formattedDigits = `${digits.slice(0, 2)} ${digits.slice(2)}`;
+  } else if (digits.length <= 8) {
+    formattedDigits = `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5)}`;
+  } else {
+    formattedDigits = `${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 9)} ${digits.slice(9)}`.trim();
+  }
+
+  return `${dialCode} ${formattedDigits}`;
+}
 
 export default function SmsKodScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ phone?: string }>();
-  const displayPhone = params.phone || "+381 60 123 4567";
+  // Formatiramo tačno taj uneti broj
+  const displayedPhone = useMemo(() => {
+    return formatEnteredPhone(params.phone);
+  }, [params.phone]);
 
   const [code, setCode] = useState(["", "", "", ""]);
   const inputs = useRef<Array<TextInput | null>>([]);
@@ -70,7 +100,7 @@ export default function SmsKodScreen() {
           <Text style={styles.title}>Unesi kod</Text>
           <Text style={styles.subtitle}>
             Poslali smo ti 4-cifreni kod na{"\n"}
-            <Text style={styles.phoneText}>{displayPhone}</Text>
+            <Text style={styles.phoneText}>{displayedPhone}</Text>
           </Text>
 
           {/* 4 kućice za unos koda */}
