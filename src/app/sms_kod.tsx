@@ -1,4 +1,3 @@
-//dodaj funkcionalnost atomatskog citanja sms-a
 //dodaj funkcionalnost posalji ponovo
 //dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
 
@@ -7,7 +6,7 @@ import {
   useFonts,
 } from "@expo-google-fonts/playfair-display";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -56,6 +55,29 @@ export default function SmsKodScreen() {
 
   const [code, setCode] = useState(["", "", "", ""]);
   const inputs = useRef<Array<TextInput | null>>([]);
+
+  // Logika za timer
+  const [timer, setTimer] = useState(30);
+
+  useEffect(() => {
+    if (timer > 0) {
+      const intervalId = setInterval(() => {
+        setTimer((prevTimer) => prevTimer - 1);
+      }, 1000);
+      return () => clearInterval(intervalId);
+    }
+  }, [timer]);
+
+  const handleResend = () => {
+    if (timer > 0) return;
+
+    // TODO: pozovi backend endpoint za ponovo slanje sms-a
+    console.log("Ponovo slanje koda na broj:", displayedPhone);
+
+    setTimer(30); // Resetuj timer na 30 sekundi
+    setCode(["", "", "", ""]); // Resetuj kod
+    inputs.current[0]?.focus(); // Fokusiraj prvo polje
+  };
 
   const [fontsLoaded] = useFonts({
     PlayfairDisplay_700Bold,
@@ -161,6 +183,13 @@ export default function SmsKodScreen() {
           <View style={styles.resendBox}>
             <Text style={styles.resendLabel}>Nisi dobio/la poruku?</Text>
             <View style={styles.resendRow}>
+              {timer > 0 ? (
+                <Text style={styles.timerText}>Ponovo slanje moguće za {timer}s</Text>
+              ) : (
+                <TouchableOpacity onPress={handleResend}>
+                  <Text style={styles.resendLink}>Pošalji ponovo</Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity>
                 <Text style={styles.resendLink}>Pošalji ponovo</Text>
               </TouchableOpacity>
