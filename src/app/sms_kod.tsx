@@ -1,4 +1,3 @@
-//dodaj funkcionalnost da se broj adekvatno prikazuje iznad 4 cifrenog koda, npr. +381 60 123 4567
 //dodaj funkcionalnost atomatskog citanja sms-a
 //dodaj funkcionalnost posalji ponovo
 //dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
@@ -67,6 +66,27 @@ export default function SmsKodScreen() {
   }
 
   const handleCodeChange = (text: string, index: number) => {
+    // Ako operativni sistem automatski nalepi ceo kod (npr. iz SMS-a)
+    if (text.length > 1) {
+      // Uzimamo samo prve 4 cifre, u slučaju da stigne duži string
+      const pastedCode = text.replace(/[^0-9]/g, "").slice(0, 4).split("");
+
+      const newCode = ["", "", "", ""];
+      pastedCode.forEach((digit, i) => {
+        newCode[i] = digit;
+      });
+
+      setCode(newCode);
+
+      // Pomeramo fokus na poslednje polje
+      const lastFilledIndex = pastedCode.length - 1;
+      if (lastFilledIndex >= 0 && lastFilledIndex < 4) {
+          inputs.current[lastFilledIndex]?.focus();
+      }
+      return;
+    }
+
+    // Standardan ručni unos jedne po jedne cifre
     const newCode = [...code];
     newCode[index] = text;
     setCode(newCode);
@@ -116,11 +136,15 @@ export default function SmsKodScreen() {
                   digit ? styles.codeBoxFilled : null,
                 ]}
                 keyboardType="number-pad"
-                maxLength={1}
+                maxLength={4} // Povecano na 4 da bi OS mogao da nalepi ceo kod
                 value={digit}
                 onChangeText={(text) => handleCodeChange(text, index)}
                 onKeyPress={(e) => handleKeyPress(e, index)}
                 textAlign="center"
+
+                // Za automatsko citanje SMS-a
+                textContentType="oneTimeCode" // za iOS
+                autoComplete="sms-otp" // za Android
               />
             ))}
           </View>
