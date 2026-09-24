@@ -20,7 +20,7 @@ export default function ProizvodScreen() {
     const { id } = useLocalSearchParams();
 
     const { proizvodi } = useProducts();
-    const { dodajUKorpu } = useCart();
+    const { korpa, dodajUKorpu } = useCart();
 
     const [kolicina, setKolicina] =
         useState(1);
@@ -65,6 +65,10 @@ export default function ProizvodScreen() {
         );
     }
 
+    const imaNaStanju =
+        proizvod.dostupno &&
+        proizvod.zaliha > 0;
+
     const smanjiKolicinu = () => {
         if (kolicina > 1) {
             setKolicina(
@@ -74,6 +78,18 @@ export default function ProizvodScreen() {
     };
 
     const povecajKolicinu = () => {
+        if (!imaNaStanju) {
+            return;
+        }
+
+        if (kolicina >= proizvod.zaliha) {
+            Alert.alert(
+                "Nema više na stanju",
+                `Trenutno je dostupno najviše ${proizvod.zaliha} ${proizvod.jedinica}.`
+            );
+            return;
+        }
+
         setKolicina(
             (trenutna) => trenutna + 1
         );
@@ -83,12 +99,14 @@ export default function ProizvodScreen() {
         proizvod.cena * kolicina;
 
     const dodajProizvodUKorpu = () => {
-        if (!proizvod.dostupno) {
-            Alert.alert(
-                "Proizvod nije dostupan",
-                "Ovaj proizvod trenutno nije dostupan za poručivanje."
-            );
+        const vecUKorpi =
+            korpa.find((stavka) => stavka.id === proizvod.id)?.kolicina ?? 0;
 
+        if (vecUKorpi + kolicina > proizvod.zaliha) {
+            Alert.alert(
+                "Nedovoljno na stanju",
+                `U korpi već imaš ${vecUKorpi} ${proizvod.jedinica}. Maksimalno je dostupno ${proizvod.zaliha} ${proizvod.jedinica}.`
+            );
             return;
         }
 
@@ -165,7 +183,7 @@ export default function ProizvodScreen() {
                     </View>
                 </View>
 
-                {/* CENA */}
+                {/* CENA I DOSTUPNOST */}
                 <View style={styles.priceRow}>
                     <View>
                         <Text style={styles.priceLabel}>
@@ -180,14 +198,44 @@ export default function ProizvodScreen() {
 
                     <Text
                         style={
-                            proizvod.dostupno
+                            imaNaStanju
                                 ? styles.available
                                 : styles.unavailable
                         }
                     >
-                        {proizvod.dostupno
+                        {imaNaStanju
                             ? "● Dostupno"
                             : "● Nije dostupno"}
+                    </Text>
+                </View>
+
+                {/* ZALIHA */}
+                <View
+                    style={[
+                        styles.stockBox,
+                        !imaNaStanju &&
+                        styles.stockBoxEmpty,
+                    ]}
+                >
+                    <View>
+                        <Text style={styles.stockLabel}>
+                            NA STANJU
+                        </Text>
+
+                        <Text
+                            style={[
+                                styles.stockValue,
+                                !imaNaStanju &&
+                                styles.stockValueEmpty,
+                            ]}
+                        >
+                            {proizvod.zaliha}{" "}
+                            {proizvod.jedinica}
+                        </Text>
+                    </View>
+
+                    <Text style={styles.stockEmoji}>
+                        {imaNaStanju ? "📦" : "🚫"}
                     </Text>
                 </View>
 
@@ -206,82 +254,143 @@ export default function ProizvodScreen() {
                     Količina
                 </Text>
 
-                <View
-                    style={styles.quantityContainer}
-                >
-                    <Pressable
-                        style={[
-                            styles.quantityButton,
-                            kolicina === 1 &&
-                            styles.quantityButtonDisabled,
-                        ]}
-                        onPress={smanjiKolicinu}
+                {imaNaStanju ? (
+                    <>
+                        <View
+                            style={
+                                styles.quantityContainer
+                            }
+                        >
+                            <Pressable
+                                style={[
+                                    styles.quantityButton,
+                                    kolicina === 1 &&
+                                    styles.quantityButtonDisabled,
+                                ]}
+                                onPress={smanjiKolicinu}
+                            >
+                                <Text
+                                    style={
+                                        styles.quantityButtonText
+                                    }
+                                >
+                                    −
+                                </Text>
+                            </Pressable>
+
+                            <View
+                                style={
+                                    styles.quantityValue
+                                }
+                            >
+                                <Text
+                                    style={
+                                        styles.quantityNumber
+                                    }
+                                >
+                                    {kolicina}
+                                </Text>
+
+                                <Text
+                                    style={
+                                        styles.quantityUnit
+                                    }
+                                >
+                                    {proizvod.jedinica}
+                                </Text>
+                            </View>
+
+                            <Pressable
+                                style={[
+                                    styles.quantityButton,
+                                    kolicina >=
+                                    proizvod.zaliha &&
+                                    styles.quantityButtonDisabled,
+                                ]}
+                                onPress={
+                                    povecajKolicinu
+                                }
+                            >
+                                <Text
+                                    style={
+                                        styles.quantityButtonText
+                                    }
+                                >
+                                    +
+                                </Text>
+                            </Pressable>
+                        </View>
+
+                        <Text
+                            style={
+                                styles.quantityHelp
+                            }
+                        >
+                            Maksimalno možeš poručiti{" "}
+                            {proizvod.zaliha}{" "}
+                            {proizvod.jedinica}.
+                        </Text>
+                    </>
+                ) : (
+                    <View
+                        style={
+                            styles.noStockMessage
+                        }
                     >
                         <Text
                             style={
-                                styles.quantityButtonText
+                                styles.noStockText
                             }
                         >
-                            −
-                        </Text>
-                    </Pressable>
-
-                    <View
-                        style={styles.quantityValue}
-                    >
-                        <Text
-                            style={styles.quantityNumber}
-                        >
-                            {kolicina}
-                        </Text>
-
-                        <Text
-                            style={styles.quantityUnit}
-                        >
-                            {proizvod.jedinica}
+                            Ovaj proizvod trenutno nema
+                            na stanju.
                         </Text>
                     </View>
+                )}
 
-                    <Pressable
-                        style={styles.quantityButton}
-                        onPress={povecajKolicinu}
+                {/* UKUPNO */}
+                {imaNaStanju && (
+                    <View
+                        style={
+                            styles.totalContainer
+                        }
                     >
                         <Text
                             style={
-                                styles.quantityButtonText
+                                styles.totalLabel
                             }
                         >
-                            +
+                            Ukupno
                         </Text>
-                    </Pressable>
-                </View>
 
-                {/* UKUPNO */}
-                <View style={styles.totalContainer}>
-                    <Text style={styles.totalLabel}>
-                        Ukupno
-                    </Text>
-
-                    <Text style={styles.totalPrice}>
-                        {ukupnaCena} RSD
-                    </Text>
-                </View>
+                        <Text
+                            style={
+                                styles.totalPrice
+                            }
+                        >
+                            {ukupnaCena} RSD
+                        </Text>
+                    </View>
+                )}
 
                 {/* DODAJ U KORPU */}
                 <Pressable
                     style={[
                         styles.cartButton,
-                        !proizvod.dostupno &&
+                        !imaNaStanju &&
                         styles.cartButtonDisabled,
                     ]}
                     onPress={dodajProizvodUKorpu}
+                    disabled={!imaNaStanju}
                 >
                     <Text
-                        style={styles.cartButtonText}
+                        style={
+                            styles.cartButtonText
+                        }
                     >
-                        {proizvod.dostupno
+                        {imaNaStanju
                             ? "🛒 Dodaj u korpu"
-                            : "Trenutno nije dostupno"}
+                            : "Trenutno nema na stanju"}
                     </Text>
                 </Pressable>
             </ScrollView>
@@ -393,6 +502,42 @@ const styles = StyleSheet.create({
         fontWeight: "700",
     },
 
+    stockBox: {
+        backgroundColor: "#f0f7ec",
+        borderRadius: 14,
+        paddingHorizontal: 15,
+        paddingVertical: 13,
+        marginTop: 18,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+    },
+
+    stockBoxEmpty: {
+        backgroundColor: "#f8eeee",
+    },
+
+    stockLabel: {
+        color: "#888888",
+        fontSize: 9,
+        fontWeight: "700",
+    },
+
+    stockValue: {
+        color: "#3D5A2A",
+        fontSize: 17,
+        fontWeight: "bold",
+        marginTop: 3,
+    },
+
+    stockValueEmpty: {
+        color: "#b94040",
+    },
+
+    stockEmoji: {
+        fontSize: 25,
+    },
+
     sectionTitle: {
         fontSize: 18,
         fontWeight: "bold",
@@ -447,6 +592,26 @@ const styles = StyleSheet.create({
         color: "#777777",
         fontSize: 11,
         marginTop: 2,
+    },
+
+    quantityHelp: {
+        color: "#888888",
+        fontSize: 11,
+        textAlign: "center",
+        marginTop: 12,
+    },
+
+    noStockMessage: {
+        backgroundColor: "#f8eeee",
+        borderRadius: 13,
+        padding: 14,
+    },
+
+    noStockText: {
+        color: "#b94040",
+        textAlign: "center",
+        fontSize: 13,
+        fontWeight: "600",
     },
 
     totalContainer: {

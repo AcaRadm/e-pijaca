@@ -11,6 +11,7 @@ import {
 } from "react-native";
 
 import { useProducts } from "../context/ProductContext";
+import { useSeller } from "../context/SellerContext";
 
 const kategorije = [
     "Povrće",
@@ -28,6 +29,7 @@ const jedinice = [
 
 export default function DodajProizvodScreen() {
     const router = useRouter();
+    const { profilProdavca } = useSeller();
 
     const { dodajProizvod } = useProducts();
 
@@ -38,6 +40,7 @@ export default function DodajProizvodScreen() {
     const [kategorija, setKategorija] =
         useState("Povrće");
     const [opis, setOpis] = useState("");
+    const [zaliha, setZaliha] = useState("");
 
     const objaviProizvod = () => {
         if (!naziv.trim()) {
@@ -71,6 +74,29 @@ export default function DodajProizvodScreen() {
             return;
         }
 
+        if (!zaliha.trim()) {
+            Alert.alert(
+                "Nedostaje količina",
+                "Unesite količinu proizvoda na stanju."
+            );
+            return;
+        }
+
+        const brojZaliha = Number(
+            zaliha.replace(",", ".")
+        );
+
+        if (
+            Number.isNaN(brojZaliha) ||
+            brojZaliha < 0
+        ) {
+            Alert.alert(
+                "Neispravna količina",
+                "Unesite ispravnu količinu na stanju."
+            );
+            return;
+        }
+
         if (!emoji.trim()) {
             Alert.alert(
                 "Nedostaje emoji",
@@ -84,13 +110,14 @@ export default function DodajProizvodScreen() {
 
             // Za sada simuliramo jednog prodavca.
             // Kasnije će ovo dolaziti sa naloga.
-            prodavac: "Gazdinstvo Petrović",
+            prodavac: profilProdavca.naziv,
 
             cena: brojCena,
             jedinica,
             emoji: emoji.trim(),
             kategorija,
             opis: opis.trim(),
+            zaliha: brojZaliha,
         });
 
         Alert.alert(
@@ -207,6 +234,24 @@ export default function DodajProizvodScreen() {
                     ))}
                 </View>
 
+                {/* ZALIHA */}
+                <Text style={styles.label}>
+                    Količina na stanju
+                </Text>
+
+                <TextInput
+                    style={styles.input}
+                    placeholder={`npr. 20 ${jedinica}`}
+                    value={zaliha}
+                    onChangeText={setZaliha}
+                    keyboardType="decimal-pad"
+                />
+
+                <Text style={styles.stockHelp}>
+                    Unesi koliko proizvoda trenutno
+                    imaš na raspolaganju.
+                </Text>
+
                 {/* KATEGORIJA */}
                 <Text style={styles.label}>
                     Kategorija
@@ -276,10 +321,8 @@ export default function DodajProizvodScreen() {
                             {naziv || "Naziv proizvoda"}
                         </Text>
 
-                        <Text
-                            style={styles.previewSeller}
-                        >
-                            Gazdinstvo Petrović
+                        <Text style={styles.previewSeller}>
+                            {profilProdavca.naziv}
                         </Text>
 
                         <Text
@@ -290,9 +333,25 @@ export default function DodajProizvodScreen() {
                         </Text>
 
                         <Text
-                            style={styles.previewAvailable}
+                            style={
+                                Number(
+                                    zaliha.replace(
+                                        ",",
+                                        "."
+                                    )
+                                ) > 0
+                                    ? styles.previewAvailable
+                                    : styles.previewUnavailable
+                            }
                         >
-                            ● Dostupno
+                            {Number(
+                                zaliha.replace(
+                                    ",",
+                                    "."
+                                )
+                            ) > 0
+                                ? `● Na stanju: ${zaliha} ${jedinica}`
+                                : "● Nema na stanju"}
                         </Text>
                     </View>
                 </View>
@@ -369,6 +428,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         paddingVertical: 14,
         fontSize: 16,
+        marginBottom: 17,
+    },
+
+    stockHelp: {
+        color: "#888888",
+        fontSize: 11,
+        marginTop: -10,
         marginBottom: 17,
     },
 
@@ -464,6 +530,13 @@ const styles = StyleSheet.create({
 
     previewAvailable: {
         color: "#57933b",
+        fontSize: 11,
+        fontWeight: "600",
+        marginTop: 6,
+    },
+
+    previewUnavailable: {
+        color: "#b94040",
         fontSize: 11,
         fontWeight: "600",
         marginTop: 6,

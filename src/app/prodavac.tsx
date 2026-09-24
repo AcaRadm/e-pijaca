@@ -9,25 +9,25 @@ import {
 
 import { useOrders } from "../context/OrderContext";
 import { useProducts } from "../context/ProductContext";
-
-const TRENUTNI_PRODAVAC = "Gazdinstvo Petrović";
+import { useSeller } from "../context/SellerContext";
 
 export default function ProdavacScreen() {
     const router = useRouter();
 
+    const { profilProdavca } = useSeller();
     const { porudzbine } = useOrders();
     const { proizvodi } = useProducts();
 
     // SAMO PROIZVODI OVOG PRODAVCA
     const mojiProizvodi = proizvodi.filter(
         (proizvod) =>
-            proizvod.prodavac === TRENUTNI_PRODAVAC
+            proizvod.prodavac === profilProdavca.naziv
     );
 
     // SAMO PORUDŽBINE OVOG PRODAVCA
     const mojePorudzbine = porudzbine.filter(
         (porudzbina) =>
-            porudzbina.prodavac === TRENUTNI_PRODAVAC
+            porudzbina.prodavac === profilProdavca.naziv
     );
 
     // NOVE PORUDŽBINE

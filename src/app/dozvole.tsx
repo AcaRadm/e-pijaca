@@ -1,16 +1,16 @@
 import {
-    PlayfairDisplay_700Bold,
-    useFonts,
+  PlayfairDisplay_700Bold,
+  useFonts,
 } from "@expo-google-fonts/playfair-display";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

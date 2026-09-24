@@ -10,23 +10,24 @@ import {
 
 import { useOrders } from "../context/OrderContext";
 import { useProducts } from "../context/ProductContext";
-
-const TRENUTNI_PRODAVAC = "Gazdinstvo Petrović";
+import { useSeller } from "../context/SellerContext";
 
 export default function ProdavacProfilScreen() {
     const router = useRouter();
+
+    const { profilProdavca } = useSeller();
 
     const { porudzbine } = useOrders();
     const { proizvodi } = useProducts();
 
     const mojiProizvodi = proizvodi.filter(
         (proizvod) =>
-            proizvod.prodavac === TRENUTNI_PRODAVAC
+            proizvod.prodavac === profilProdavca.naziv
     );
 
     const mojePorudzbine = porudzbine.filter(
         (porudzbina) =>
-            porudzbina.prodavac === TRENUTNI_PRODAVAC
+            porudzbina.prodavac === profilProdavca.naziv
     );
 
     const zavrsenePorudzbine = mojePorudzbine.filter(
@@ -71,11 +72,11 @@ export default function ProdavacProfilScreen() {
                     </View>
 
                     <Text style={styles.name}>
-                        Gazdinstvo Petrović
+                        {profilProdavca.naziv}
                     </Text>
 
                     <Text style={styles.location}>
-                        📍 Srbija
+                        📍 {profilProdavca.grad || "Lokacija nije uneta"}
                     </Text>
 
                     <View style={styles.sellerBadge}>
@@ -214,7 +215,7 @@ export default function ProdavacProfilScreen() {
                 <Pressable
                     style={styles.menuCard}
                     onPress={() =>
-                        prikaziUskoro("Podaci gazdinstva")
+                        router.push("/podaci-gazdinstva")
                     }
                 >
                     <View style={styles.menuLeft}>

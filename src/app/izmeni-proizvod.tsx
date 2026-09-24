@@ -51,6 +51,7 @@ export default function IzmeniProizvodScreen() {
     const [kategorija, setKategorija] =
         useState("Povrće");
     const [opis, setOpis] = useState("");
+    const [zaliha, setZaliha] = useState("");
 
     useEffect(() => {
         if (!proizvod) {
@@ -63,6 +64,7 @@ export default function IzmeniProizvodScreen() {
         setEmoji(proizvod.emoji);
         setKategorija(proizvod.kategorija);
         setOpis(proizvod.opis);
+        setZaliha(proizvod.zaliha.toString());
     }, [proizvod]);
 
     if (!proizvod) {
@@ -126,6 +128,29 @@ export default function IzmeniProizvodScreen() {
             return;
         }
 
+        if (!zaliha.trim()) {
+            Alert.alert(
+                "Nedostaje količina",
+                "Unesite količinu proizvoda na stanju."
+            );
+            return;
+        }
+
+        const brojZaliha = Number(
+            zaliha.replace(",", ".")
+        );
+
+        if (
+            Number.isNaN(brojZaliha) ||
+            brojZaliha < 0
+        ) {
+            Alert.alert(
+                "Neispravna količina",
+                "Unesite ispravnu količinu na stanju."
+            );
+            return;
+        }
+
         if (!emoji.trim()) {
             Alert.alert(
                 "Nedostaje emoji",
@@ -143,6 +168,7 @@ export default function IzmeniProizvodScreen() {
                 emoji: emoji.trim(),
                 kategorija,
                 opis: opis.trim(),
+                zaliha: brojZaliha,
             }
         );
 
@@ -160,6 +186,14 @@ export default function IzmeniProizvodScreen() {
             ]
         );
     };
+
+    const brojZalihaZaPregled = Number(
+        zaliha.replace(",", ".")
+    );
+
+    const imaNaStanju =
+        !Number.isNaN(brojZalihaZaPregled) &&
+        brojZalihaZaPregled > 0;
 
     return (
         <View style={styles.screen}>
@@ -263,6 +297,24 @@ export default function IzmeniProizvodScreen() {
                     ))}
                 </View>
 
+                {/* ZALIHA */}
+                <Text style={styles.label}>
+                    Količina na stanju
+                </Text>
+
+                <TextInput
+                    style={styles.input}
+                    value={zaliha}
+                    onChangeText={setZaliha}
+                    placeholder={`npr. 20 ${jedinica}`}
+                    keyboardType="decimal-pad"
+                />
+
+                <Text style={styles.stockHelp}>
+                    Trenutno stanje proizvoda. Možeš ga
+                    povećati kada dopuniš zalihe.
+                </Text>
+
                 {/* KATEGORIJA */}
                 <Text style={styles.label}>
                     Kategorija
@@ -349,14 +401,14 @@ export default function IzmeniProizvodScreen() {
 
                         <Text
                             style={
-                                proizvod.dostupno
+                                imaNaStanju
                                     ? styles.previewAvailable
                                     : styles.previewUnavailable
                             }
                         >
-                            {proizvod.dostupno
-                                ? "● Dostupno"
-                                : "● Nije dostupno"}
+                            {imaNaStanju
+                                ? `● Na stanju: ${zaliha} ${jedinica}`
+                                : "● Nema na stanju"}
                         </Text>
                     </View>
                 </View>
@@ -433,6 +485,13 @@ const styles = StyleSheet.create({
         paddingHorizontal: 15,
         paddingVertical: 14,
         fontSize: 16,
+        marginBottom: 17,
+    },
+
+    stockHelp: {
+        color: "#888888",
+        fontSize: 11,
+        marginTop: -10,
         marginBottom: 17,
     },
 

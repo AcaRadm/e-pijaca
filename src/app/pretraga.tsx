@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
+import {
+    useLocalSearchParams,
+    useRouter,
+} from "expo-router";
 import {
     Pressable,
     ScrollView,
@@ -22,13 +25,23 @@ const kategorije = [
 export default function PretragaScreen() {
     const router = useRouter();
 
+    const params =
+        useLocalSearchParams<{
+            kategorija?: string;
+        }>();
+
     const { proizvodi } = useProducts();
 
     const [pretraga, setPretraga] =
         useState("");
 
     const [izabranaKategorija, setIzabranaKategorija] =
-        useState("Sve");
+        useState(
+            typeof params.kategorija === "string" &&
+                kategorije.includes(params.kategorija)
+                ? params.kategorija
+                : "Sve"
+        );
 
     // Kupcu prikazujemo samo dostupne proizvode.
     const filtriraniProizvodi = proizvodi.filter(
@@ -52,6 +65,7 @@ export default function PretragaScreen() {
 
             return (
                 proizvod.dostupno &&
+                proizvod.zaliha > 0 &&
                 odgovaraPretrazi &&
                 odgovaraKategoriji
             );

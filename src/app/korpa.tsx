@@ -1,12 +1,15 @@
 import { useRouter } from "expo-router";
 import {
+    Alert,
     Pressable,
     ScrollView,
     StyleSheet,
     Text,
     View,
 } from "react-native";
+
 import { useCart } from "../context/CartContext";
+import { useProducts } from "../context/ProductContext";
 
 export default function KorpaScreen() {
     const router = useRouter();
@@ -18,133 +21,425 @@ export default function KorpaScreen() {
         obrisiIzKorpe,
     } = useCart();
 
+    const { proizvodi } = useProducts();
+
     const ukupnaCena = korpa.reduce(
         (ukupno, stavka) =>
-            ukupno + stavka.cena * stavka.kolicina,
+            ukupno +
+            stavka.cena * stavka.kolicina,
         0
     );
+
+    const pronadjiProizvod = (id: number) => {
+        return proizvodi.find(
+            (proizvod) => proizvod.id === id
+        );
+    };
+
+    const povecajKolicinuSaProverom = (
+        id: number
+    ) => {
+        const stavka = korpa.find(
+            (stavkaKorpe) =>
+                stavkaKorpe.id === id
+        );
+
+        const proizvod = pronadjiProizvod(id);
+
+        if (!stavka || !proizvod) {
+            Alert.alert(
+                "Proizvod nije pronađen",
+                "Ovaj proizvod više nije dostupan."
+            );
+            return;
+        }
+
+        if (
+            !proizvod.dostupno ||
+            proizvod.zaliha <= 0
+        ) {
+            Alert.alert(
+                "Proizvod nije dostupan",
+                "Ovaj proizvod trenutno nije dostupan za poručivanje."
+            );
+            return;
+        }
+
+        if (
+            stavka.kolicina >=
+            proizvod.zaliha
+        ) {
+            Alert.alert(
+                "Nema više na stanju",
+                `Trenutno je dostupno najviše ${proizvod.zaliha} ${proizvod.jedinica}.`
+            );
+            return;
+        }
+
+        povecajKolicinu(id);
+    };
+
+    const proveriKorpuIPoruci = () => {
+        for (const stavka of korpa) {
+            const proizvod =
+                pronadjiProizvod(stavka.id);
+
+            if (!proizvod) {
+                Alert.alert(
+                    "Proizvod nije pronađen",
+                    `${stavka.naziv} više ne postoji u ponudi.`
+                );
+                return;
+            }
+
+            if (
+                !proizvod.dostupno ||
+                proizvod.zaliha <= 0
+            ) {
+                Alert.alert(
+                    "Proizvod nije dostupan",
+                    `${stavka.naziv} trenutno nije dostupan. Uklonite ga iz korpe.`
+                );
+                return;
+            }
+
+            if (
+                stavka.kolicina >
+                proizvod.zaliha
+            ) {
+                Alert.alert(
+                    "Nedovoljno na stanju",
+                    `Za proizvod "${stavka.naziv}" dostupno je samo ${proizvod.zaliha} ${proizvod.jedinica}.`
+                );
+                return;
+            }
+        }
+
+        router.push("/porucivanje");
+    };
 
     return (
         <View style={styles.screen}>
             <ScrollView
                 style={styles.container}
-                contentContainerStyle={styles.content}
+                contentContainerStyle={
+                    styles.content
+                }
             >
-                <Text style={styles.title}>Moja korpa</Text>
+                <Text style={styles.title}>
+                    Moja korpa
+                </Text>
 
                 {korpa.length === 0 ? (
                     <View style={styles.emptyCart}>
-                        <Text style={styles.cartEmoji}>🛒</Text>
+                        <Text
+                            style={styles.cartEmoji}
+                        >
+                            🛒
+                        </Text>
 
-                        <Text style={styles.emptyTitle}>
+                        <Text
+                            style={styles.emptyTitle}
+                        >
                             Korpa je prazna
                         </Text>
 
-                        <Text style={styles.emptyText}>
-                            Dodaj proizvode u korpu da bi se pojavili ovde.
+                        <Text
+                            style={styles.emptyText}
+                        >
+                            Dodaj proizvode u korpu
+                            da bi se pojavili ovde.
                         </Text>
 
                         <Pressable
-                            style={styles.shopButton}
-                            onPress={() => router.push("/pretraga")}
+                            style={
+                                styles.shopButton
+                            }
+                            onPress={() =>
+                                router.push(
+                                    "/pretraga"
+                                )
+                            }
                         >
-                            <Text style={styles.shopButtonText}>
+                            <Text
+                                style={
+                                    styles.shopButtonText
+                                }
+                            >
                                 Pronađi proizvode
                             </Text>
                         </Pressable>
                     </View>
                 ) : (
                     <>
-                        {korpa.map((stavka) => (
-                            <View
-                                key={stavka.id}
-                                style={styles.cartItem}
-                            >
-                                <View style={styles.topRow}>
-                                    <View style={styles.emojiContainer}>
-                                        <Text style={styles.productEmoji}>
-                                            {stavka.emoji}
-                                        </Text>
-                                    </View>
+                        {korpa.map((stavka) => {
+                            const proizvod =
+                                pronadjiProizvod(
+                                    stavka.id
+                                );
 
-                                    <View style={styles.productInfo}>
-                                        <Text style={styles.productName}>
-                                            {stavka.naziv}
-                                        </Text>
+                            const nemaNaStanju =
+                                !proizvod ||
+                                !proizvod.dostupno ||
+                                proizvod.zaliha <= 0;
 
-                                        <Text style={styles.seller}>
-                                            {stavka.prodavac}
-                                        </Text>
+                            const dostignutMaksimum =
+                                proizvod
+                                    ? stavka.kolicina >=
+                                    proizvod.zaliha
+                                    : true;
 
-                                        <Text style={styles.price}>
-                                            {stavka.cena} RSD/{stavka.jedinica}
-                                        </Text>
-                                    </View>
-                                </View>
-
-                                <View style={styles.controlsRow}>
-                                    <View style={styles.quantityControls}>
-                                        <Pressable
-                                            style={styles.quantityButton}
-                                            onPress={() =>
-                                                smanjiKolicinu(stavka.id)
-                                            }
-                                        >
-                                            <Text style={styles.quantityButtonText}>
-                                                −
-                                            </Text>
-                                        </Pressable>
-
-                                        <Text style={styles.quantity}>
-                                            {stavka.kolicina}
-                                        </Text>
-
-                                        <Pressable
-                                            style={styles.quantityButton}
-                                            onPress={() =>
-                                                povecajKolicinu(stavka.id)
-                                            }
-                                        >
-                                            <Text style={styles.quantityButtonText}>
-                                                +
-                                            </Text>
-                                        </Pressable>
-                                    </View>
-
-                                    <Text style={styles.itemTotal}>
-                                        {stavka.cena * stavka.kolicina} RSD
-                                    </Text>
-                                </View>
-
-                                <Pressable
-                                    style={styles.deleteButton}
-                                    onPress={() =>
-                                        obrisiIzKorpe(stavka.id)
+                            return (
+                                <View
+                                    key={stavka.id}
+                                    style={
+                                        styles.cartItem
                                     }
                                 >
-                                    <Text style={styles.deleteText}>
-                                        🗑️ Obriši
-                                    </Text>
-                                </Pressable>
-                            </View>
-                        ))}
+                                    <View
+                                        style={
+                                            styles.topRow
+                                        }
+                                    >
+                                        <View
+                                            style={
+                                                styles.emojiContainer
+                                            }
+                                        >
+                                            <Text
+                                                style={
+                                                    styles.productEmoji
+                                                }
+                                            >
+                                                {
+                                                    stavka.emoji
+                                                }
+                                            </Text>
+                                        </View>
 
-                        <View style={styles.totalContainer}>
-                            <Text style={styles.totalLabel}>
+                                        <View
+                                            style={
+                                                styles.productInfo
+                                            }
+                                        >
+                                            <Text
+                                                style={
+                                                    styles.productName
+                                                }
+                                            >
+                                                {
+                                                    stavka.naziv
+                                                }
+                                            </Text>
+
+                                            <Text
+                                                style={
+                                                    styles.seller
+                                                }
+                                            >
+                                                {
+                                                    stavka.prodavac
+                                                }
+                                            </Text>
+
+                                            <Text
+                                                style={
+                                                    styles.price
+                                                }
+                                            >
+                                                {
+                                                    stavka.cena
+                                                }{" "}
+                                                RSD/
+                                                {
+                                                    stavka.jedinica
+                                                }
+                                            </Text>
+
+                                            {proizvod ? (
+                                                <Text
+                                                    style={
+                                                        nemaNaStanju
+                                                            ? styles.stockUnavailable
+                                                            : styles.stockAvailable
+                                                    }
+                                                >
+                                                    {nemaNaStanju
+                                                        ? "Nema na stanju"
+                                                        : `Na stanju: ${proizvod.zaliha} ${proizvod.jedinica}`}
+                                                </Text>
+                                            ) : (
+                                                <Text
+                                                    style={
+                                                        styles.stockUnavailable
+                                                    }
+                                                >
+                                                    Proizvod
+                                                    više nije
+                                                    dostupan
+                                                </Text>
+                                            )}
+                                        </View>
+                                    </View>
+
+                                    <View
+                                        style={
+                                            styles.controlsRow
+                                        }
+                                    >
+                                        <View
+                                            style={
+                                                styles.quantityControls
+                                            }
+                                        >
+                                            <Pressable
+                                                style={[
+                                                    styles.quantityButton,
+                                                    stavka.kolicina <=
+                                                    1 &&
+                                                    styles.quantityButtonDisabled,
+                                                ]}
+                                                onPress={() =>
+                                                    smanjiKolicinu(
+                                                        stavka.id
+                                                    )
+                                                }
+                                            >
+                                                <Text
+                                                    style={
+                                                        styles.quantityButtonText
+                                                    }
+                                                >
+                                                    −
+                                                </Text>
+                                            </Pressable>
+
+                                            <Text
+                                                style={
+                                                    styles.quantity
+                                                }
+                                            >
+                                                {
+                                                    stavka.kolicina
+                                                }
+                                            </Text>
+
+                                            <Pressable
+                                                style={[
+                                                    styles.quantityButton,
+                                                    (dostignutMaksimum ||
+                                                        nemaNaStanju) &&
+                                                    styles.quantityButtonDisabled,
+                                                ]}
+                                                onPress={() =>
+                                                    povecajKolicinuSaProverom(
+                                                        stavka.id
+                                                    )
+                                                }
+                                            >
+                                                <Text
+                                                    style={
+                                                        styles.quantityButtonText
+                                                    }
+                                                >
+                                                    +
+                                                </Text>
+                                            </Pressable>
+                                        </View>
+
+                                        <Text
+                                            style={
+                                                styles.itemTotal
+                                            }
+                                        >
+                                            {stavka.cena *
+                                                stavka.kolicina}{" "}
+                                            RSD
+                                        </Text>
+                                    </View>
+
+                                    {proizvod &&
+                                        stavka.kolicina >
+                                        proizvod.zaliha && (
+                                            <View
+                                                style={
+                                                    styles.warningBox
+                                                }
+                                            >
+                                                <Text
+                                                    style={
+                                                        styles.warningText
+                                                    }
+                                                >
+                                                    ⚠️ U
+                                                    korpi
+                                                    imaš više
+                                                    nego što
+                                                    je trenutno
+                                                    na stanju.
+                                                </Text>
+                                            </View>
+                                        )}
+
+                                    <Pressable
+                                        style={
+                                            styles.deleteButton
+                                        }
+                                        onPress={() =>
+                                            obrisiIzKorpe(
+                                                stavka.id
+                                            )
+                                        }
+                                    >
+                                        <Text
+                                            style={
+                                                styles.deleteText
+                                            }
+                                        >
+                                            🗑️ Obriši
+                                        </Text>
+                                    </Pressable>
+                                </View>
+                            );
+                        })}
+
+                        <View
+                            style={
+                                styles.totalContainer
+                            }
+                        >
+                            <Text
+                                style={
+                                    styles.totalLabel
+                                }
+                            >
                                 Ukupno
                             </Text>
 
-                            <Text style={styles.totalPrice}>
+                            <Text
+                                style={
+                                    styles.totalPrice
+                                }
+                            >
                                 {ukupnaCena} RSD
                             </Text>
                         </View>
 
                         <Pressable
-                            style={styles.orderButton}
-                            onPress={() => router.push("/porucivanje")}
+                            style={
+                                styles.orderButton
+                            }
+                            onPress={
+                                proveriKorpuIPoruci
+                            }
                         >
-                            <Text style={styles.orderButtonText}>
-                                Nastavi na poručivanje
+                            <Text
+                                style={
+                                    styles.orderButtonText
+                                }
+                            >
+                                Nastavi na
+                                poručivanje
                             </Text>
                         </Pressable>
                     </>
@@ -154,33 +449,57 @@ export default function KorpaScreen() {
             <View style={styles.bottomNav}>
                 <Pressable
                     style={styles.navItem}
-                    onPress={() => router.replace("/kupac")}
+                    onPress={() =>
+                        router.replace("/kupac")
+                    }
                 >
-                    <Text style={styles.navIcon}>🏠</Text>
-                    <Text style={styles.navText}>Početna</Text>
+                    <Text style={styles.navIcon}>
+                        🏠
+                    </Text>
+                    <Text style={styles.navText}>
+                        Početna
+                    </Text>
                 </Pressable>
 
                 <Pressable
                     style={styles.navItem}
-                    onPress={() => router.push("/pretraga")}
+                    onPress={() =>
+                        router.push("/pretraga")
+                    }
                 >
-                    <Text style={styles.navIcon}>🔍</Text>
-                    <Text style={styles.navText}>Pretraga</Text>
+                    <Text style={styles.navIcon}>
+                        🔍
+                    </Text>
+                    <Text style={styles.navText}>
+                        Pretraga
+                    </Text>
                 </Pressable>
 
                 <Pressable style={styles.navItem}>
-                    <Text style={styles.navIcon}>🛒</Text>
-                    <Text style={styles.activeNavText}>
+                    <Text style={styles.navIcon}>
+                        🛒
+                    </Text>
+                    <Text
+                        style={
+                            styles.activeNavText
+                        }
+                    >
                         Korpa
                     </Text>
                 </Pressable>
 
                 <Pressable
                     style={styles.navItem}
-                    onPress={() => router.push("/profil")}
+                    onPress={() =>
+                        router.push("/profil")
+                    }
                 >
-                    <Text style={styles.navIcon}>👤</Text>
-                    <Text style={styles.navText}>Profil</Text>
+                    <Text style={styles.navIcon}>
+                        👤
+                    </Text>
+                    <Text style={styles.navText}>
+                        Profil
+                    </Text>
                 </Pressable>
             </View>
         </View>
@@ -298,6 +617,20 @@ const styles = StyleSheet.create({
         fontWeight: "600",
     },
 
+    stockAvailable: {
+        color: "#57933b",
+        fontSize: 11,
+        fontWeight: "600",
+        marginTop: 5,
+    },
+
+    stockUnavailable: {
+        color: "#c0392b",
+        fontSize: 11,
+        fontWeight: "600",
+        marginTop: 5,
+    },
+
     controlsRow: {
         flexDirection: "row",
         justifyContent: "space-between",
@@ -319,6 +652,10 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
 
+    quantityButtonDisabled: {
+        opacity: 0.35,
+    },
+
     quantityButtonText: {
         fontSize: 21,
         fontWeight: "bold",
@@ -334,6 +671,19 @@ const styles = StyleSheet.create({
         fontSize: 17,
         fontWeight: "bold",
         color: "#3D5A2A",
+    },
+
+    warningBox: {
+        backgroundColor: "#fff3cd",
+        borderRadius: 10,
+        padding: 10,
+        marginTop: 12,
+    },
+
+    warningText: {
+        color: "#856404",
+        fontSize: 11,
+        lineHeight: 16,
     },
 
     deleteButton: {
@@ -413,4 +763,4 @@ const styles = StyleSheet.create({
         color: "#2e7d32",
         fontWeight: "bold",
     },
-}); 
+});

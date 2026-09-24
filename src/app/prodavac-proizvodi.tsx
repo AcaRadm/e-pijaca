@@ -9,9 +9,11 @@ import {
 } from "react-native";
 
 import { useProducts } from "../context/ProductContext";
+import { useSeller } from "../context/SellerContext";
 
 export default function ProdavacProizvodiScreen() {
     const router = useRouter();
+    const { profilProdavca } = useSeller();
 
     const {
         proizvodi,
@@ -19,11 +21,10 @@ export default function ProdavacProizvodiScreen() {
         obrisiProizvod,
     } = useProducts();
 
-    // Za sada simuliramo da je ovo ulogovani prodavac.
-    // Kasnije će dolaziti sa pravog naloga.
+    // Proizvodi trenutnog prodavca
     const mojiProizvodi = proizvodi.filter(
         (proizvod) =>
-            proizvod.prodavac === "Gazdinstvo Petrović"
+            proizvod.prodavac === profilProdavca.naziv
     );
 
     const potvrdiBrisanje = (
