@@ -1,9 +1,13 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
     createContext,
     ReactNode,
     useContext,
+    useEffect,
     useState,
 } from "react";
+
+import { useProducts } from "./ProductContext";
 
 export type StavkaPorudzbine = {
     id: number;
@@ -21,7 +25,8 @@ export type StatusPorudzbine =
     | "u_pripremi"
     | "spremna"
     | "zavrsena"
-    | "odbijena";
+    | "odbijena"
+    | "otkazana";
 
 export type Porudzbina = {
     id: number;
@@ -79,6 +84,10 @@ type OrderContextType = {
         id: number
     ) => void;
 
+    otkaziPorudzbinu: (
+        id: number
+    ) => void;
+
     zapocniPripremu: (
         id: number
     ) => void;
@@ -90,12 +99,20 @@ type OrderContextType = {
     zavrsiPorudzbinu: (
         id: number
     ) => void;
+
+    promeniNazivProdavcaUPorudzbinama: (
+        stariNaziv: string,
+        noviNaziv: string
+    ) => void;
 };
 
 const OrderContext =
     createContext<OrderContextType | null>(
         null
     );
+
+const STORAGE_KEY =
+    "@e_pijaca_porudzbine";
 
 export function OrderProvider({
     children,
@@ -105,6 +122,83 @@ export function OrderProvider({
     const [porudzbine, setPorudzbine] =
         useState<Porudzbina[]>([]);
 
+    const [
+        podaciUcitani,
+        setPodaciUcitani,
+    ] = useState(false);
+
+    const { povecajZalihu } =
+        useProducts();
+
+    // Učitavanje porudžbina iz
+    // AsyncStorage-a pri pokretanju.
+    useEffect(() => {
+        const ucitajPorudzbine =
+            async () => {
+                try {
+                    const sacuvanePorudzbine =
+                        await AsyncStorage.getItem(
+                            STORAGE_KEY
+                        );
+
+                    if (
+                        sacuvanePorudzbine
+                    ) {
+                        const porudzbineIzMemorije:
+                            Porudzbina[] =
+                            JSON.parse(
+                                sacuvanePorudzbine
+                            );
+
+                        setPorudzbine(
+                            porudzbineIzMemorije
+                        );
+                    }
+                } catch (error) {
+                    console.log(
+                        "Greška pri učitavanju porudžbina:",
+                        error
+                    );
+                } finally {
+                    setPodaciUcitani(
+                        true
+                    );
+                }
+            };
+
+        ucitajPorudzbine();
+    }, []);
+
+    // Svaku promenu porudžbina čuvamo,
+    // ali tek nakon prvog učitavanja.
+    useEffect(() => {
+        if (!podaciUcitani) {
+            return;
+        }
+
+        const sacuvajPorudzbine =
+            async () => {
+                try {
+                    await AsyncStorage.setItem(
+                        STORAGE_KEY,
+                        JSON.stringify(
+                            porudzbine
+                        )
+                    );
+                } catch (error) {
+                    console.log(
+                        "Greška pri čuvanju porudžbina:",
+                        error
+                    );
+                }
+            };
+
+        sacuvajPorudzbine();
+    }, [
+        porudzbine,
+        podaciUcitani,
+    ]);
+
     const dodajPorudzbinu = (
         novaPorudzbina: NovaPorudzbina
     ) => {
@@ -113,12 +207,16 @@ export function OrderProvider({
 
             id:
                 Date.now() +
-                Math.floor(Math.random() * 10000),
+                Math.floor(
+                    Math.random() * 10000
+                ),
 
             status: "na_cekanju",
 
             datum:
-                new Date().toLocaleString("sr-RS"),
+                new Date().toLocaleString(
+                    "sr-RS"
+                ),
         };
 
         setPorudzbine((trenutne) => [
@@ -155,9 +253,70 @@ export function OrderProvider({
     const odbijPorudzbinu = (
         id: number
     ) => {
+        const porudzbina =
+            porudzbine.find(
+                (stavka) =>
+                    stavka.id === id
+            );
+
+        if (!porudzbina) {
+            return;
+        }
+
+        if (
+            porudzbina.status !==
+            "na_cekanju"
+        ) {
+            return;
+        }
+
+        porudzbina.proizvodi.forEach(
+            (proizvod) => {
+                povecajZalihu(
+                    proizvod.id,
+                    proizvod.kolicina
+                );
+            }
+        );
+
         promeniStatusPorudzbine(
             id,
             "odbijena"
+        );
+    };
+
+    const otkaziPorudzbinu = (
+        id: number
+    ) => {
+        const porudzbina =
+            porudzbine.find(
+                (stavka) =>
+                    stavka.id === id
+            );
+
+        if (!porudzbina) {
+            return;
+        }
+
+        if (
+            porudzbina.status !==
+            "na_cekanju"
+        ) {
+            return;
+        }
+
+        porudzbina.proizvodi.forEach(
+            (proizvod) => {
+                povecajZalihu(
+                    proizvod.id,
+                    proizvod.kolicina
+                );
+            }
+        );
+
+        promeniStatusPorudzbine(
+            id,
+            "otkazana"
         );
     };
 
@@ -188,6 +347,34 @@ export function OrderProvider({
         );
     };
 
+    const promeniNazivProdavcaUPorudzbinama = (
+        stariNaziv: string,
+        noviNaziv: string
+    ) => {
+        setPorudzbine((trenutne) =>
+            trenutne.map((porudzbina) =>
+                porudzbina.prodavac ===
+                    stariNaziv
+                    ? {
+                        ...porudzbina,
+                        prodavac:
+                            noviNaziv,
+                        proizvodi:
+                            porudzbina.proizvodi.map(
+                                (
+                                    proizvod
+                                ) => ({
+                                    ...proizvod,
+                                    prodavac:
+                                        noviNaziv,
+                                })
+                            ),
+                    }
+                    : porudzbina
+            )
+        );
+    };
+
     return (
         <OrderContext.Provider
             value={{
@@ -198,10 +385,13 @@ export function OrderProvider({
 
                 prihvatiPorudzbinu,
                 odbijPorudzbinu,
+                otkaziPorudzbinu,
 
                 zapocniPripremu,
                 oznaciKaoSpremnu,
                 zavrsiPorudzbinu,
+
+                promeniNazivProdavcaUPorudzbinama,
             }}
         >
             {children}

@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import {
+    Alert,
     Pressable,
     ScrollView,
     StyleSheet,
@@ -8,14 +9,17 @@ import {
 } from "react-native";
 
 import {
-    Porudzbina,
+    type Porudzbina,
     useOrders,
 } from "../context/OrderContext";
 
 export default function MojePorudzbineScreen() {
     const router = useRouter();
 
-    const { porudzbine } = useOrders();
+    const {
+        porudzbine,
+        otkaziPorudzbinu,
+    } = useOrders();
 
     const getStatusInfo = (
         status: Porudzbina["status"]
@@ -69,6 +73,14 @@ export default function MojePorudzbineScreen() {
                     stil: styles.statusRejected,
                 };
 
+            case "otkazana":
+                return {
+                    tekst: "Otkazana",
+                    emoji: "⚫",
+                    opis: "Otkazao/la si ovu porudžbinu.",
+                    stil: styles.statusCancelled,
+                };
+
             default:
                 return {
                     tekst: "Nepoznat status",
@@ -77,6 +89,29 @@ export default function MojePorudzbineScreen() {
                     stil: styles.statusWaiting,
                 };
         }
+    };
+
+    const potvrdiOtkazivanje = (
+        porudzbinaId: number
+    ) => {
+        Alert.alert(
+            "Otkaži porudžbinu",
+            "Da li sigurno želiš da otkažeš ovu porudžbinu?",
+            [
+                {
+                    text: "Ne",
+                    style: "cancel",
+                },
+                {
+                    text: "Da, otkaži",
+                    style: "destructive",
+                    onPress: () =>
+                        otkaziPorudzbinu(
+                            porudzbinaId
+                        ),
+                },
+            ]
+        );
     };
 
     return (
@@ -210,10 +245,14 @@ export default function MojePorudzbineScreen() {
                                     >
                                         <View style={styles.productLeft}>
                                             <View
-                                                style={styles.productEmojiBox}
+                                                style={
+                                                    styles.productEmojiBox
+                                                }
                                             >
                                                 <Text
-                                                    style={styles.productEmoji}
+                                                    style={
+                                                        styles.productEmoji
+                                                    }
                                                 >
                                                     {proizvod.emoji}
                                                 </Text>
@@ -221,7 +260,9 @@ export default function MojePorudzbineScreen() {
 
                                             <View style={styles.productInfo}>
                                                 <Text
-                                                    style={styles.productName}
+                                                    style={
+                                                        styles.productName
+                                                    }
                                                 >
                                                     {proizvod.naziv}
                                                 </Text>
@@ -283,12 +324,35 @@ export default function MojePorudzbineScreen() {
                                 </Text>
                             </View>
 
+                            {/* OTKAZIVANJE */}
+                            {porudzbina.status ===
+                                "na_cekanju" && (
+                                    <Pressable
+                                        style={styles.cancelButton}
+                                        onPress={() =>
+                                            potvrdiOtkazivanje(
+                                                porudzbina.id
+                                            )
+                                        }
+                                    >
+                                        <Text
+                                            style={
+                                                styles.cancelButtonText
+                                            }
+                                        >
+                                            Otkaži porudžbinu
+                                        </Text>
+                                    </Pressable>
+                                )}
+
                             {/* ZAVRŠENA */}
                             {porudzbina.status ===
                                 "zavrsena" && (
                                     <View style={styles.completedBox}>
                                         <Text
-                                            style={styles.completedText}
+                                            style={
+                                                styles.completedText
+                                            }
                                         >
                                             ✅ Hvala na kupovini!
                                         </Text>
@@ -300,9 +364,25 @@ export default function MojePorudzbineScreen() {
                                 "odbijena" && (
                                     <View style={styles.rejectedBox}>
                                         <Text
-                                            style={styles.rejectedText}
+                                            style={
+                                                styles.rejectedText
+                                            }
                                         >
                                             Ova porudžbina nije prihvaćena.
+                                        </Text>
+                                    </View>
+                                )}
+
+                            {/* OTKAZANA */}
+                            {porudzbina.status ===
+                                "otkazana" && (
+                                    <View style={styles.cancelledBox}>
+                                        <Text
+                                            style={
+                                                styles.cancelledText
+                                            }
+                                        >
+                                            Otkazao/la si ovu porudžbinu.
                                         </Text>
                                     </View>
                                 )}
@@ -524,6 +604,10 @@ const styles = StyleSheet.create({
         backgroundColor: "#fde3e3",
     },
 
+    statusCancelled: {
+        backgroundColor: "#e8e8e8",
+    },
+
     statusInfo: {
         backgroundColor: "#ffffff",
         borderRadius: 11,
@@ -657,6 +741,21 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
 
+    cancelButton: {
+        borderWidth: 1,
+        borderColor: "#c0392b",
+        borderRadius: 12,
+        paddingVertical: 12,
+        alignItems: "center",
+        marginTop: 15,
+    },
+
+    cancelButtonText: {
+        color: "#c0392b",
+        fontSize: 13,
+        fontWeight: "700",
+    },
+
     completedBox: {
         backgroundColor: "#e5f3df",
         borderRadius: 10,
@@ -681,6 +780,20 @@ const styles = StyleSheet.create({
 
     rejectedText: {
         color: "#b94040",
+        fontSize: 12,
+        fontWeight: "600",
+    },
+
+    cancelledBox: {
+        backgroundColor: "#eeeeee",
+        borderRadius: 10,
+        padding: 11,
+        marginTop: 14,
+        alignItems: "center",
+    },
+
+    cancelledText: {
+        color: "#666666",
         fontSize: 12,
         fontWeight: "600",
     },

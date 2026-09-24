@@ -2,68 +2,194 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
   Pressable,
 } from "react-native";
 import { useRouter } from "expo-router";
 
+import { useProducts } from "../context/ProductContext";
+
 export default function KupacScreen() {
   const router = useRouter();
+
+  const { proizvodi } = useProducts();
+
+  const dostupniProizvodi = proizvodi.filter(
+    (proizvod) =>
+      proizvod.dostupno &&
+      proizvod.zaliha > 0
+  );
+
+  const preporuceniProizvodi =
+    dostupniProizvodi.slice(0, 4);
+
   return (
     <View style={styles.screen}>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={
+          styles.scrollContent
+        }
+        showsVerticalScrollIndicator={false}
       >
         <View style={styles.content}>
-          <Text style={styles.logo}>e-pijaca</Text>
+          <Text style={styles.logo}>
+            e-pijaca
+          </Text>
 
-          <Text style={styles.greeting}>Dobrodošao!</Text>
-          <Text style={styles.title}>Šta tražiš danas?</Text>
+          <Text style={styles.greeting}>
+            Dobrodošao!
+          </Text>
 
-          <Text style={styles.sectionTitle}>Kategorije</Text>
+          <Text style={styles.title}>
+            Šta tražiš danas?
+          </Text>
+
+          <Text style={styles.sectionTitle}>
+            Kategorije
+          </Text>
 
           <View style={styles.categories}>
-            <Pressable style={styles.category}>
-              <Text style={styles.categoryIcon}>🥬</Text>
-              <Text style={styles.categoryText}>Povrće</Text>
+            <Pressable
+              style={styles.category}
+              onPress={() =>
+                router.push({
+                  pathname: "/pretraga",
+                  params: {
+                    kategorija: "Povrće",
+                  },
+                })
+              }
+            >
+              <Text style={styles.categoryIcon}>
+                🥬
+              </Text>
+
+              <Text style={styles.categoryText}>
+                Povrće
+              </Text>
             </Pressable>
 
-            <Pressable style={styles.category}>
-              <Text style={styles.categoryIcon}>🍎</Text>
-              <Text style={styles.categoryText}>Voće</Text>
+            <Pressable
+              style={styles.category}
+              onPress={() =>
+                router.push({
+                  pathname: "/pretraga",
+                  params: {
+                    kategorija: "Voće",
+                  },
+                })
+              }
+            >
+              <Text style={styles.categoryIcon}>
+                🍎
+              </Text>
+
+              <Text style={styles.categoryText}>
+                Voće
+              </Text>
             </Pressable>
 
-            <Pressable style={styles.category}>
-              <Text style={styles.categoryIcon}>🥚</Text>
-              <Text style={styles.categoryText}>Jaja</Text>
+            <Pressable
+              style={styles.category}
+              onPress={() =>
+                router.push({
+                  pathname: "/pretraga",
+                  params: {
+                    kategorija: "Jaja",
+                  },
+                })
+              }
+            >
+              <Text style={styles.categoryIcon}>
+                🥚
+              </Text>
+
+              <Text style={styles.categoryText}>
+                Jaja
+              </Text>
             </Pressable>
           </View>
 
-          <Text style={styles.sectionTitle}>Preporučeno</Text>
+          <Text style={styles.sectionTitle}>
+            Preporučeno
+          </Text>
 
-          <View style={styles.products}>
-            <Pressable style={styles.productCard}>
-              <View style={styles.imagePlaceholder}>
-                <Text style={styles.productEmoji}>🍅</Text>
-              </View>
+          {preporuceniProizvodi.length ===
+            0 ? (
+            <View style={styles.emptyCard}>
+              <Text style={styles.emptyEmoji}>
+                🧺
+              </Text>
 
-              <Text style={styles.productName}>Domaći paradajz</Text>
-              <Text style={styles.seller}>Gazdinstvo Petrović</Text>
-              <Text style={styles.price}>180 RSD/kg</Text>
-            </Pressable>
+              <Text style={styles.emptyTitle}>
+                Trenutno nema proizvoda
+              </Text>
 
-            <Pressable style={styles.productCard}>
-              <View style={styles.imagePlaceholder}>
-                <Text style={styles.productEmoji}>🍏</Text>
-              </View>
+              <Text style={styles.emptyText}>
+                Novi proizvodi će se pojaviti
+                ovde čim ih prodavci dodaju.
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.products}>
+              {preporuceniProizvodi.map(
+                (proizvod) => (
+                  <Pressable
+                    key={proizvod.id}
+                    style={styles.productCard}
+                    onPress={() =>
+                      router.push({
+                        pathname: "/proizvod",
+                        params: {
+                          id: proizvod.id.toString(),
+                        },
+                      })
+                    }
+                  >
+                    <View
+                      style={
+                        styles.imagePlaceholder
+                      }
+                    >
+                      <Text
+                        style={
+                          styles.productEmoji
+                        }
+                      >
+                        {proizvod.emoji}
+                      </Text>
+                    </View>
 
-              <Text style={styles.productName}>Domaće jabuke</Text>
-              <Text style={styles.seller}>Farma Jovanović</Text>
-              <Text style={styles.price}>150 RSD/kg</Text>
-            </Pressable>
-          </View>
+                    <Text
+                      style={styles.productName}
+                      numberOfLines={2}
+                    >
+                      {proizvod.naziv}
+                    </Text>
+
+                    <Text
+                      style={styles.seller}
+                      numberOfLines={1}
+                    >
+                      {proizvod.prodavac}
+                    </Text>
+
+                    <Text style={styles.price}>
+                      {proizvod.cena} RSD/
+                      {proizvod.jedinica}
+                    </Text>
+
+                    <Text style={styles.stock}>
+                      Na stanju:{" "}
+                      {proizvod.zaliha}{" "}
+                      {proizvod.jedinica}
+                    </Text>
+                  </Pressable>
+                )
+              )}
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -80,26 +206,47 @@ export default function KupacScreen() {
 
         <Pressable
           style={styles.navItem}
-          onPress={() => router.push("/pretraga")}
+          onPress={() =>
+            router.push("/pretraga")
+          }
         >
-          <Text style={styles.navIcon}>🔍</Text>
-          <Text style={styles.navText}>Pretraga</Text>
+          <Text style={styles.navIcon}>
+            🔍
+          </Text>
+
+          <Text style={styles.navText}>
+            Pretraga
+          </Text>
         </Pressable>
 
         <Pressable
           style={styles.navItem}
-          onPress={() => router.push("/korpa")}
+          onPress={() =>
+            router.push("/korpa")
+          }
         >
-          <Text style={styles.navIcon}>🛒</Text>
-          <Text style={styles.navText}>Korpa</Text>
+          <Text style={styles.navIcon}>
+            🛒
+          </Text>
+
+          <Text style={styles.navText}>
+            Korpa
+          </Text>
         </Pressable>
 
         <Pressable
           style={styles.navItem}
-          onPress={() => router.push("/profil")}
+          onPress={() =>
+            router.push("/profil")
+          }
         >
-          <Text style={styles.navIcon}>👤</Text>
-          <Text style={styles.navText}>Profil</Text>
+          <Text style={styles.navIcon}>
+            👤
+          </Text>
+
+          <Text style={styles.navText}>
+            Profil
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -142,13 +289,6 @@ const styles = StyleSheet.create({
     marginBottom: 25,
   },
 
-  search: {
-    backgroundColor: "#f2f2f2",
-    padding: 15,
-    borderRadius: 12,
-    fontSize: 16,
-  },
-
   sectionTitle: {
     fontSize: 22,
     fontWeight: "bold",
@@ -181,7 +321,9 @@ const styles = StyleSheet.create({
 
   products: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
+    rowGap: 14,
   },
 
   productCard: {
@@ -212,12 +354,45 @@ const styles = StyleSheet.create({
   seller: {
     fontSize: 12,
     marginTop: 5,
+    color: "#666666",
   },
 
   price: {
     fontSize: 16,
     fontWeight: "bold",
     marginTop: 8,
+  },
+
+  stock: {
+    fontSize: 11,
+    color: "#6FAF4F",
+    fontWeight: "600",
+    marginTop: 5,
+  },
+
+  emptyCard: {
+    backgroundColor: "#f7f7f7",
+    borderRadius: 15,
+    padding: 25,
+    alignItems: "center",
+  },
+
+  emptyEmoji: {
+    fontSize: 38,
+  },
+
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: "bold",
+    marginTop: 10,
+  },
+
+  emptyText: {
+    fontSize: 13,
+    color: "#777777",
+    textAlign: "center",
+    marginTop: 5,
+    lineHeight: 19,
   },
 
   bottomNav: {

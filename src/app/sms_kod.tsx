@@ -4,19 +4,19 @@
 //dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
 
 import {
-    PlayfairDisplay_700Bold,
-    useFonts,
+  PlayfairDisplay_700Bold,
+  useFonts,
 } from "@expo-google-fonts/playfair-display";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 

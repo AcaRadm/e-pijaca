@@ -65,7 +65,7 @@ const DEFAULT_SLIDES: IntroSlide[] = [
 
 // Glavna funkcija ekrana uvoda
 export default function UvodScreen() {
-  const router = useRouter(); 
+  const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0); // prati koji je slajd trenutno aktivan
 
   // 2. Učitavanje fonta

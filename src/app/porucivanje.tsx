@@ -12,16 +12,31 @@ import {
 
 import { useCart } from "../context/CartContext";
 import { useOrders } from "../context/OrderContext";
+import { useUser } from "../context/UserContext";
+import { useProducts } from "../context/ProductContext";
 
 export default function PorucivanjeScreen() {
     const router = useRouter();
 
     const { korpa, isprazniKorpu } = useCart();
     const { dodajPorudzbinu } = useOrders();
+    const { profil } = useUser();
+    const { proizvodi, smanjiZalihu } = useProducts();
 
-    const [ime, setIme] = useState("");
-    const [telefon, setTelefon] = useState("");
-    const [adresa, setAdresa] = useState("");
+    const [ime, setIme] = useState(
+        `${profil.ime} ${profil.prezime}`.trim()
+    );
+
+    const [telefon, setTelefon] = useState(
+        profil.telefon
+    );
+
+    const [adresa, setAdresa] = useState(
+        profil.adresa && profil.grad
+            ? `${profil.adresa}, ${profil.grad}`
+            : profil.adresa
+    );
+
     const [napomena, setNapomena] = useState("");
 
     const [placanje, setPlacanje] =
@@ -65,6 +80,44 @@ export default function PorucivanjeScreen() {
                 "Dodajte proizvod pre poručivanja."
             );
             return;
+        }
+
+        // Poslednja provera zaliha pre kreiranja porudžbine
+        for (const stavka of korpa) {
+            const proizvod = proizvodi.find(
+                (proizvod) =>
+                    proizvod.id === stavka.id
+            );
+
+            if (!proizvod) {
+                Alert.alert(
+                    "Proizvod nije pronađen",
+                    `${stavka.naziv} više ne postoji u ponudi.`
+                );
+                return;
+            }
+
+            if (
+                !proizvod.dostupno ||
+                proizvod.zaliha <= 0
+            ) {
+                Alert.alert(
+                    "Proizvod nije dostupan",
+                    `${stavka.naziv} trenutno nije dostupan.`
+                );
+                return;
+            }
+
+            if (
+                stavka.kolicina >
+                proizvod.zaliha
+            ) {
+                Alert.alert(
+                    "Nedovoljno na stanju",
+                    `Za proizvod "${stavka.naziv}" dostupno je samo ${proizvod.zaliha} ${proizvod.jedinica}.`
+                );
+                return;
+            }
         }
 
         /*
@@ -128,6 +181,14 @@ export default function PorucivanjeScreen() {
                 });
             }
         );
+
+        // SKIDANJE SA ZALIHA
+        korpa.forEach((stavka) => {
+            smanjiZalihu(
+                stavka.id,
+                stavka.kolicina
+            );
+        });
 
         isprazniKorpu();
 

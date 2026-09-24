@@ -6,9 +6,12 @@ import {
     Text,
     View,
 } from "react-native";
+import { useUser } from "../context/UserContext";
 
 export default function ProfilScreen() {
     const router = useRouter();
+    const { profil } = useUser();
+    //console.log("PROFIL EKRAN VIDI:", profil);
 
     return (
         <View style={styles.screen}>
@@ -23,13 +26,23 @@ export default function ProfilScreen() {
                         <Text style={styles.avatarText}>👤</Text>
                     </View>
 
-                    <Text style={styles.name}>Kupac</Text>
-                    <Text style={styles.phone}>+381 XX XXX XXXX</Text>
+                    <Text style={styles.name}>
+                        {profil.ime && profil.prezime
+                            ? `${profil.ime} ${profil.prezime}`
+                            : "Kupac"}
+                    </Text>
+
+                    <Text style={styles.phone}>
+                        {profil.telefon || "Telefon nije unet"}
+                    </Text>
                 </View>
 
                 <Text style={styles.sectionTitle}>Nalog</Text>
 
-                <Pressable style={styles.menuItem}>
+                <Pressable
+                    style={styles.menuItem}
+                    onPress={() => router.push("/licni-podaci")}
+                >
                     <View>
                         <Text style={styles.menuTitle}>👤 Lični podaci</Text>
                         <Text style={styles.menuSubtitle}>

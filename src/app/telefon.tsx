@@ -64,13 +64,13 @@ export default function TelefonScreen() {
   const isValidNumber =
     phoneNumber.length === selectedCountry.maxLength &&
     /^[0-9]+$/.test(phoneNumber);
-  
+
   const handleSendCode = () => {
     if (!isValidNumber) {
       alert("Unesite validan broj telefona.");
       return;
     }
-    
+
     const fullNumber = `${selectedCountry.code} ${phoneNumber}`;
     router.push({
       pathname: "/sms_kod",
@@ -158,7 +158,7 @@ export default function TelefonScreen() {
               </TouchableOpacity>
             </View>
           </View>
-        </View>         
+        </View>
         {/* Dugme na dnu — onemogućeno dok se ne unese tačan broj cifara */}
         <View style={styles.bottomSection}>
           <TouchableOpacity

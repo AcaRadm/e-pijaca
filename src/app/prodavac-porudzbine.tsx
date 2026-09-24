@@ -9,14 +9,14 @@ import {
 } from "react-native";
 
 import {
-    Porudzbina,
+    type Porudzbina,
     useOrders,
 } from "../context/OrderContext";
-
-const TRENUTNI_PRODAVAC = "Gazdinstvo Petrović";
+import { useSeller } from "../context/SellerContext";
 
 export default function ProdavacPorudzbineScreen() {
     const router = useRouter();
+    const { profilProdavca } = useSeller();
 
     const {
         porudzbine,
@@ -30,14 +30,15 @@ export default function ProdavacPorudzbineScreen() {
     // Samo porudžbine trenutno ulogovanog prodavca
     const mojePorudzbine = porudzbine.filter(
         (porudzbina) =>
-            porudzbina.prodavac === TRENUTNI_PRODAVAC
+            porudzbina.prodavac === profilProdavca.naziv
     );
 
     // Završene ne prikazujemo u aktivnim porudžbinama
     const aktivnePorudzbine = mojePorudzbine.filter(
         (porudzbina) =>
             porudzbina.status !== "zavrsena" &&
-            porudzbina.status !== "odbijena"
+            porudzbina.status !== "odbijena" &&
+            porudzbina.status !== "otkazana"
     );
 
     const brojNovih = mojePorudzbine.filter(
