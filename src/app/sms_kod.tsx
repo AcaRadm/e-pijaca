@@ -1,6 +1,3 @@
-//dodaj funkcionalnost posalji ponovo
-//dodaj funkcionalnost da potvrdi prelazi dalje samo ako je kod validan
-
 import {
   PlayfairDisplay_700Bold,
   useFonts,
@@ -54,6 +51,7 @@ export default function SmsKodScreen() {
   }, [params.phone]);
 
   const [code, setCode] = useState(["", "", "", ""]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null); // Stanje za poruku o grešci
   const inputs = useRef<Array<TextInput | null>>([]);
 
   // Logika za timer
@@ -88,6 +86,7 @@ export default function SmsKodScreen() {
   }
 
   const handleCodeChange = (text: string, index: number) => {
+    if (errorMessage) setErrorMessage(null); // Brise gresku cim korisnik pocne ponovo da kuca
     // Ako operativni sistem automatski nalepi ceo kod (npr. iz SMS-a)
     if (text.length > 1) {
       // Uzimamo samo prve 4 cifre, u slučaju da stigne duži string
@@ -126,7 +125,21 @@ export default function SmsKodScreen() {
     }
   };
 
+  const fullCode = code.join("");
+  const isCodeComplete = fullCode.length === 4;
+
   const handleConfirm = () => {
+    if (!isCodeComplete) {
+      setErrorMessage("Molimo unesite 4-cifreni kod.");
+      return;
+    }
+
+    // Primer verifikacije koda (u stvarnoj aplikaciji bi se ovo slalo na backend)
+    if (fullCode !== "1234") {
+      setErrorMessage("Uneli ste pogrešan kod. Pokušajte ponovo.");
+      return;
+    }
+
     router.push("/uloga"); // <-- Prebacuje na ekran 'Ko si ti na e-pijaci?'
   };
 
@@ -156,6 +169,7 @@ export default function SmsKodScreen() {
                 style={[
                   styles.codeBox,
                   digit ? styles.codeBoxFilled : null,
+                  errorMessage ? styles.codeBoxError : null // Crveni okvir pri gresci
                 ]}
                 keyboardType="number-pad"
                 maxLength={4} // Povecano na 4 da bi OS mogao da nalepi ceo kod
@@ -170,6 +184,11 @@ export default function SmsKodScreen() {
               />
             ))}
           </View>
+
+          {/* Prikaz poruke o grešci ako postoji */}
+          {errorMessage && (
+            <Text style={styles.errorText}>{errorMessage}</Text>
+          )}
 
           {/* Kartica: Automatsko čitanje SMS-a */}
           <View style={styles.infoBox}>
@@ -190,17 +209,20 @@ export default function SmsKodScreen() {
                   <Text style={styles.resendLink}>Pošalji ponovo</Text>
                 </TouchableOpacity>
               )}
-              <TouchableOpacity>
-                <Text style={styles.resendLink}>Pošalji ponovo</Text>
-              </TouchableOpacity>
-              <Text style={styles.timerText}> (čekaj 30s)</Text>
             </View>
           </View>
         </View>
 
         {/* Dugmad na dnu */}
         <View style={styles.bottomSection}>
-          <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
+          <TouchableOpacity 
+            style={[
+              styles.confirmButton,
+              !isCodeComplete && styles.confirmButtonDisabled // Onemogućeno dok nisu unete sve cifre
+            ]} 
+            onPress={handleConfirm}
+            disabled={!isCodeComplete} // Blokira klik
+          >
             <Text style={styles.confirmButtonText}>Potvrdi ✓</Text>
           </TouchableOpacity>
 
@@ -271,6 +293,18 @@ const styles = StyleSheet.create({
     borderColor: "#3D5A2A",
     backgroundColor: "rgba(61, 90, 42, 0.05)",
   },
+  codeBoxError: {
+    borderColor: "#C0392B",
+    backgroundColor: "rgba(192, 57, 43, 0.05)",
+  },
+  errorText: {
+    color: "#C0392B",
+    fontSize: 13,
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: -14,
+    marginBottom: 20,
+  },
   infoBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -327,6 +361,10 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     borderRadius: 14,
     alignItems: "center",
+  },
+  confirmButtonDisabled: {
+    opacity: 0.5,
+    backgroundColor: "#A0AFA0", 
   },
   confirmButtonText: {
     color: "#FFFFFF",
