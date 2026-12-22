@@ -1,56 +1,33 @@
-# Welcome to your Expo app 👋
+# E-pijaca
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+E-pijaca is a Serbian-language mobile marketplace prototype for buying and selling local produce. A buyer can fill a basket and place an order. A seller can manage products and track orders from a separate set of screens.
 
-## Get started
+## Try it locally
 
-1. Install dependencies
+Use Node.js 22.12 or newer and npm. From the repository root run
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Choose a target in the Expo terminal. Use `npm run web` for a browser preview, `npm run android` for an Android emulator or `npm run ios` for an iOS simulator on macOS with Xcode.
 
-### Other setup steps
+## Walkthrough
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Role | What to try |
+| --- | --- |
+| Buyer (Kupac) | Search products, open a product, choose a quantity, review the basket and place an order. Check the order history. |
+| Seller (Prodavac) | Enter farm details, create or edit a listing, then review incoming and past orders. |
 
-## Learn more
+The prototype uses React Context and AsyncStorage for local state. Use sample information. The phone and SMS screens demonstrate onboarding. They do not verify phone ownership. Data stays on the current device or browser and does not synchronize across accounts on different devices.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Project structure
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- [src/app](src/app) contains the Expo Router screens and navigation.
+- [src/context](src/context) manages the cart, orders, products and user profiles.
+- [assets](assets) contains the product images and app artwork.
 
-## Join the community
+## Web build
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Run `npx expo export --platform web` to generate the web build in `dist/`. This checks the web target. Test the native screens separately on a device or simulator.
